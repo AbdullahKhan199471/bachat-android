@@ -5,7 +5,7 @@ A money tracker that works fully offline. Your data stays on your phone.
 Every time this repository changes, GitHub builds the apps automatically (Actions tab, about 5–10 minutes).
 
 ## Android
-1. Open **Actions** → latest **Build Bachat APK** run → download **bachat-apk** → unzip → `app-debug.apk`.
+1. Open **Actions** → latest **Build Bachat APK** run → download **bachat-android-apk** → unzip → `app-debug.apk`.
 2. Open the APK on your phone and allow the install.
 3. In the app: ☰ menu → **Import from Hysab Kytab** → pick your export file.
 
