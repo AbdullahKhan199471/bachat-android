@@ -12,6 +12,7 @@
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/core": "^6.2.0",
+    "@capacitor/ios": "^6.2.0",
     "@capawesome/capacitor-file-picker": "^6.2.0",
     "@fontsource/bricolage-grotesque": "^5.1.0",
     "@fontsource/figtree": "^5.1.0",
