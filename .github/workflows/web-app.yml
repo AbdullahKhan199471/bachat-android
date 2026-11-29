@@ -1,6 +1,7 @@
 name: Publish Bachat web app (iPhone & Android)
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,8 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - run: python3 make_site.py site-page.src.html site-mark.b64 _site
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: www
+          path: _site
       - id: deploy
         uses: actions/deploy-pages@v4

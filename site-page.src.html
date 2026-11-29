@@ -1,0 +1,397 @@
+<title>Get Bachat</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: two-page guide; each page pairs a live phone mock (tap the dots) with step cards */
+:root{
+  --bg:#F5F2EA; --surface:#FFFFFF; --ink:#1A2326; --muted:#5F6A69; --line:#E2DCCF;
+  --teal:#0F6170; --teal-soft:#DDECEC; --gold:#E8A63A; --gold-ink:#2B1B00;
+  --on-teal:#FFFFFF; --hero1:#16707F; --hero2:#0C3740; --good:#1E8A5A; --bad:#C2453A; --dock:#12333B; --phone:#0E1A1D;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1416; --surface:#162024; --ink:#E7EDEC; --muted:#9AA8A8; --line:#26343A;
+  --teal:#5CC4C9; --on-teal:#0D1416; --teal-soft:#16363B; --gold:#F0B755; --good:#5FD39A; --bad:#FF8C7E; --dock:#1D3238; --phone:#05090A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1416; --surface:#162024; --ink:#E7EDEC; --muted:#9AA8A8; --line:#26343A;
+  --teal:#5CC4C9; --on-teal:#0D1416; --teal-soft:#16363B; --gold:#F0B755; --good:#5FD39A; --bad:#FF8C7E; --dock:#1D3238; --phone:#05090A; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,5vw,40px);font-weight:800}
+h2{font-size:clamp(22px,3.4vw,28px);font-weight:800}
+h3{font-size:17px;font-weight:600}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.mark{width:52px;height:52px;border-radius:16px;flex:none;background:url(data:image/png;base64,__MARK__) center/cover}
+.top p{color:var(--muted);font-size:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:22px}
+.tabs button{border:0;background:none;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:left;display:flex;gap:10px;align-items:center;min-width:0}
+.tabs button span{font-size:12px;color:var(--muted);display:block}
+.tabs button b{display:block;font-size:15px}
+.tabs .pg{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;background:var(--teal-soft);color:var(--teal);font-size:14px}
+.tabs button[aria-selected="true"]{background:var(--teal);color:var(--on-teal)}
+.tabs button[aria-selected="true"] span{color:var(--on-teal);opacity:.85}
+.tabs button[aria-selected="true"] .pg{background:var(--gold);color:var(--gold-ink)}
+
+.page{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:start}
+.lead{grid-column:1/-1;display:grid;gap:6px;max-width:64ch}
+.lead p{color:var(--muted)}
+
+.ur{font-family:"Noto Nastaliq Urdu",serif;font-weight:700;font-size:.8em;color:var(--teal)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:26px}
+.dlcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;align-content:start;min-width:0}
+.dlhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.os{font-family:var(--display);font-weight:800;font-size:20px}
+.meta{font-size:13px;color:var(--muted)}
+.dlcard p{color:var(--muted);font-size:14px}
+.dlrow{display:flex;gap:8px;flex-wrap:wrap}
+.dlbtn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--gold);color:var(--gold-ink);font-weight:700;border-radius:12px;padding:12px 18px;min-height:46px}
+.dlbtn.line{background:none;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.ios{margin:0;padding-left:20px;display:grid;gap:4px;color:var(--muted);font-size:14px}
+.ios b{color:var(--ink)}
+.shr{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:12px}
+.small{font-size:13px!important}
+.dlnote{grid-column:1/-1;font-size:14px;color:var(--muted)}
+/* phone mock */
+.phonecol{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:grid;gap:10px}
+.phone{background:var(--phone);border-radius:40px;padding:10px;box-shadow:0 18px 40px rgba(8,30,35,.25)}
+.screen{position:relative;background:#F5F2EA;color:#1A2326;border-radius:31px;overflow:hidden;aspect-ratio:9/18.5;font-size:11px;display:flex;flex-direction:column}
+.screen .sbar{height:22px}
+.shead{display:flex;align-items:center;gap:6px;padding:0 12px 6px}
+.shead .burger{width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center;border:1px solid #E4DFD3}
+.shead .burger i{display:block;width:10px;height:1.5px;background:#1A2326;box-shadow:0 3px 0 #1A2326,0 -3px 0 #1A2326}
+.shead .m{width:24px;height:24px;border-radius:8px;background:url(data:image/png;base64,__MARK__) center/cover}
+.shead .month{margin-left:auto;background:#fff;border:1px solid #E4DFD3;border-radius:99px;padding:3px 9px;font-weight:600;font-size:10px}
+.sbody{padding:0 12px;display:grid;gap:8px;flex:1;align-content:start}
+.greet b{font-family:var(--display);font-size:15px;display:block}
+.greet span{color:#66706F;font-size:9.5px}
+.hero{background:linear-gradient(145deg,var(--hero1),var(--hero2));color:#F3FAFA;border-radius:14px;padding:10px}
+.hero small{font-size:8px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.hero .big{font-family:var(--display);font-weight:800;font-size:20px;color:#FFD3CB;line-height:1.2}
+.hero .ln{display:flex;justify-content:space-between;font-size:9px;opacity:.9}
+.hero .ln b.p{color:#A8EBC9}.hero .ln b.n{color:#FFC2B8}
+.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;text-align:center;font-size:8px}
+.quick i{display:block;width:26px;height:26px;margin:0 auto 2px;border-radius:9px;background:#fff;border:1px solid #E4DFD3}
+.card{background:#fff;border-radius:12px;padding:8px;border:1px solid #E4DFD3;display:grid;gap:5px}
+.card .r{display:flex;justify-content:space-between;font-size:9.5px}
+.bar{height:5px;border-radius:9px;background:#EDE8DC;overflow:hidden}.bar i{display:block;height:100%;background:var(--hero1)}
+.dock{margin:6px 8px 8px;background:#12333B;border-radius:16px;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:6px 2px;color:#A9C0C3;font-size:7.5px;text-align:center}
+.dock .plus{width:30px;height:30px;border-radius:50%;background:#E8A63A;color:#2B1B00;display:grid;place-items:center;font-size:18px;font-weight:700;margin:-16px auto 0;border:3px solid #F5F2EA}
+.dock .on{color:#fff}
+.sheet{position:absolute;inset:auto 0 0 0;background:#fff;border-radius:16px 16px 0 0;padding:12px;display:grid;gap:7px;box-shadow:0 -10px 30px rgba(0,0,0,.18)}
+.sheet .seg{display:grid;grid-template-columns:repeat(3,1fr);background:#F1EEE6;border-radius:9px;padding:2px;font-size:9px;text-align:center}
+.sheet .seg span{padding:4px}.sheet .seg .on{background:#fff;border-radius:7px;font-weight:600}
+.sheet .amt{font-family:var(--display);font-size:22px;font-weight:800;border-bottom:2px solid var(--hero1)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chips span{border:1px solid #E4DFD3;border-radius:99px;padding:3px 7px;font-size:8.5px}.chips .on{background:#DDECEC;border-color:#0F6170}
+.save{background:#0F6170;color:#fff;text-align:center;border-radius:10px;padding:7px;font-weight:600}
+.drawer{position:absolute;inset:0;background:rgba(10,20,22,.4);display:flex}
+.drawer div{width:72%;background:#fff;padding:30px 12px 12px;display:grid;gap:9px;align-content:start;font-size:10px}
+.drawer div span{justify-self:start}
+.drawer div b{font-family:var(--display);font-size:13px}
+
+.hot{position:absolute;width:24px;height:24px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--gold);color:var(--gold-ink);font-weight:800;font-size:12px;box-shadow:0 0 0 4px rgba(232,166,58,.35);z-index:3;transform:translate(-50%,-50%)}
+.hot[aria-pressed="true"]{background:#fff;color:#0F6170;box-shadow:0 0 0 4px var(--gold)}
+@media (prefers-reduced-motion:no-preference){.hot:not([aria-pressed="true"]){animation:pulse 2.2s ease-in-out infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(232,166,58,0)}}
+.tip{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;min-height:84px}
+.tip b{display:block;margin-bottom:2px}
+.tip p{color:var(--muted);font-size:14px}
+.screens{display:flex;gap:6px;flex-wrap:wrap}
+.screens button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer}
+.screens button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* steps */
+.steps{display:grid;gap:12px;min-width:0}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.step>button{width:100%;border:0;background:none;display:flex;gap:12px;align-items:center;padding:14px 16px;cursor:pointer;text-align:left}
+.step .n{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal);font-weight:700}
+.step.done .n{background:var(--good);color:#fff}
+.step .t{flex:1;min-width:0}
+.step .t span{display:block;color:var(--muted);font-size:13px}
+.step .chev{transition:transform .2s;color:var(--muted)}
+.step[open] .chev{transform:rotate(90deg)}
+.step .body{padding:0 16px 16px 60px;display:grid;gap:10px}
+.step .body[hidden]{display:none}
+.step ol,.step ul{margin:0;padding-left:20px;display:grid;gap:5px}
+.step li::marker{color:var(--teal);font-weight:700}
+.note{font-size:14px;background:var(--teal-soft);border-radius:10px;padding:9px 12px}
+.warn{font-size:14px;background:color-mix(in srgb,var(--gold) 18%,var(--surface));border-radius:10px;padding:9px 12px}
+.mark-done{justify-self:start;border:1px solid var(--line);background:none;border-radius:99px;padding:6px 14px;font-size:13px;cursor:pointer;font-weight:600}
+.step.done .mark-done{background:var(--good);color:#fff;border-color:var(--good)}
+.progress{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.progress .bar{flex:1;height:8px;background:var(--line)}.progress .bar i{background:var(--good);transition:width .3s}
+kbd{font-family:var(--body);font-weight:600;background:var(--bg);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:.9em;white-space:nowrap}
+.foot{margin-top:28px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:14px}
+.next{border:0;background:var(--teal);color:var(--on-teal);border-radius:12px;padding:11px 18px;font-weight:600;cursor:pointer}
+@media (max-width:760px){
+  .page{grid-template-columns:minmax(0,1fr)}
+  .phonecol{position:static;max-width:300px;margin:0 auto;width:100%}
+  .step .body{padding-left:16px}
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="mark" role="img" aria-label="Bachat logo"></div>
+    <div><h1>Bachat <span class="ur" lang="ur">بچت</span></h1><p>A simple money tracker for Pakistan. Works offline. Your data never leaves your phone.</p></div>
+  </header>
+
+  <section class="dl" aria-labelledby="dlh">
+    <h2 id="dlh" class="sr">Download</h2>
+    <div class="dlcard">
+      <div class="dlhead"><span class="os">Android</span><span class="meta">Version 1.4 · 3.6 MB</span></div>
+      <p>Download on your Android phone, open the file, and tap <b>Install</b>. If asked, allow your browser to install apps.</p>
+      <a class="dlbtn" href="https://github.com/AbdullahKhan199471/bachat-android/releases/latest/download/Bachat.apk" target="_blank" rel="noopener">Download for Android</a>
+    </div>
+    <div class="dlcard" id="iosCard">
+      <div class="dlhead"><span class="os">iPhone</span><span class="meta">No computer needed · Free</span></div>
+      <ol class="ios">
+        <li>Open this page in <b>Safari</b> and tap <b>Open Bachat</b>.</li>
+        <li>Tap the <b>Share</b> button <span class="shr" aria-hidden="true">⬆︎</span> at the bottom of Safari.</li>
+        <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+      </ol>
+      <div class="dlrow"><a class="dlbtn" href="__APPURL__" target="_blank" rel="noopener">Open Bachat</a><button class="dlbtn line" type="button" id="copyApp">Copy link for Safari</button></div>
+      <p class="small" id="copyMsg">Bachat then sits on your home screen with its own icon and works without internet.</p>
+    </div>
+    <p class="dlnote">Then follow the guide below. Step 1 has the full install steps for both phones. Bachat is free and has no ads.</p>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Guide pages">
+    <button role="tab" id="tab-setup" aria-controls="setup" aria-selected="true" type="button"><span class="pg">1</span><span><b>Set up</b><span>Install, import, find your way</span></span></button>
+    <button role="tab" id="tab-daily" aria-controls="daily" aria-selected="false" type="button"><span class="pg">2</span><span><b>Everyday use</b><span>Record, plan, review, back up</span></span></button>
+  </div>
+
+  <!-- PAGE 1 -->
+  <section class="page" id="setup" role="tabpanel" aria-labelledby="tab-setup">
+    <div class="lead"><h2>Get Bachat ready in about 10 minutes</h2><p>Work through the four steps in order. Tick each one when it's done; your progress stays on this device.</p>
+      <div class="progress"><span id="progText">0 of 4 done</span><div class="bar"><i id="progBar" style="width:0"></i></div></div></div>
+
+    <div class="phonecol">
+      <div class="phone"><div class="screen" id="phone1">
+        <div class="sbar"></div>
+        <div class="shead"><span class="burger" data-h="menu"><i></i></span><span class="m"></span><span style="font-family:'Noto Nastaliq Urdu',serif;font-weight:700">بچت</span><span class="month" data-h="month">‹ Nov 2026 ›</span></div>
+        <div class="sbody">
+          <div class="greet"><b>Shaam bakhair</b><span>Good evening · Sunday 29 November</span></div>
+          <div class="hero" data-h="total"><small>Total balance</small><div class="big">−Rs 2,40,500</div>
+            <div class="ln"><span>In your accounts</span><b>Rs 60,000</b></div><div class="ln"><span>Others owe you</span><b class="p">+ Rs 20,000</b></div><div class="ln"><span>You owe</span><b class="n">− Rs 3,20,500</b></div></div>
+          <div class="quick" data-h="quick"><span><i></i>Expense</span><span><i></i>Income</span><span><i></i>Transfer</span><span><i></i>Lend</span><span><i></i>Recurring</span></div>
+          <div class="card"><div class="r"><b>Accounts</b><span>Manage</span></div><div class="r"><span>Cash</span><b>Rs 5,000</b></div><div class="r"><span>Bank</span><b>Rs 55,000</b></div></div>
+        </div>
+        <div class="dock" data-h="dock"><span class="on">Home</span><span>Activity</span><span class="plus">+</span><span>Goals</span><span>Insights</span></div>
+      </div></div>
+      <div class="tip" id="tip1" aria-live="polite"><b>Tap a gold dot</b><p>Each dot explains one part of the Home screen. The amounts shown are examples.</p></div>
+    </div>
+
+    <div class="steps" data-group="setup">
+      <div class="step" data-id="s1">
+        <button type="button" aria-expanded="false"><span class="n">1</span><span class="t"><b>Install the app</b><span>Android APK or iPhone</span></span><span class="chev" aria-hidden="true">›</span></button>
+        <div class="body" hidden>
+          <p><b>Android</b></p>
+          <ol><li>Tap <b>Download for Android</b> at the top of this page.</li><li>Open the downloaded file. If asked, allow your browser to <b>install unknown apps</b>.</li><li>Tap <b>Install</b>, then <b>Open</b>.</li></ol>
+          <p><b>iPhone</b> (no computer needed)</p>
+          <ol><li>Open this page in <b>Safari</b> (not Chrome) and tap <b>Open Bachat</b>.</li><li>Tap <b>Share</b> at the bottom of the screen, scroll down and choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Open Bachat from its new icon; after the first open it works offline.</li></ol>
+          <p class="warn">On iPhone, Bachat keeps your data inside the home-screen app. Don't clear Safari's website data, and make a backup now and then (step 4).</p>
+          <button class="mark-done" type="button">Mark as done</button>
+        </div>
+      </div>
+      <div class="step" data-id="s2">
+        <button type="button" aria-expanded="false"><span class="n">2</span><span class="t"><b>Bring in your Hysab Kytab data</b><span>Or start with a blank app</span></span><span class="chev" aria-hidden="true">›</span></button>
+        <div class="body" hidden>
+          <ol><li>In Hysab Kytab: Menu → <b>Export</b> → Export All, and save the .xls file to your phone (Files, Downloads or iCloud Drive).</li><li>In Bachat, tap <b>Import my file</b> on the welcome card, or open <kbd>☰</kbd> → <b>Import from Hysab Kytab</b>.</li><li>Pick the file. Bachat shows what it found: accounts, transactions and people.</li><li>Check the numbers, then tap <b>Replace with this data</b>.</li></ol>
+          <p class="note">Your balances will match Hysab Kytab exactly. People you lent to or borrowed from appear under <b>Lent &amp; owed</b>.</p>
+          <p>Not using Hysab Kytab? Tap <b>Start fresh instead</b> twice to clear the sample data, then add your accounts.</p>
+          <button class="mark-done" type="button">Mark as done</button>
+        </div>
+      </div>
+      <div class="step" data-id="s3">
+        <button type="button" aria-expanded="false"><span class="n">3</span><span class="t"><b>Tidy your accounts</b><span>Logos and what counts in your total</span></span><span class="chev" aria-hidden="true">›</span></button>
+        <div class="body" hidden>
+          <ol><li>Open <kbd>☰</kbd> → <b>Accounts</b>.</li><li>Tap <b>Add logo</b> next to a bank and choose a picture, such as a screenshot of your bank app's icon.</li><li>Untick <b>In total</b> for money you don't want counted, such as investments. Bachat still shows it below the total.</li><li>Add any missing account with the form at the bottom.</li></ol>
+          <button class="mark-done" type="button">Mark as done</button>
+        </div>
+      </div>
+      <div class="step" data-id="s4">
+        <button type="button" aria-expanded="false"><span class="n">4</span><span class="t"><b>Protect it</b><span>PIN lock and your first backup</span></span><span class="chev" aria-hidden="true">›</span></button>
+        <div class="body" hidden>
+          <ol><li><kbd>☰</kbd> → <b>Settings</b>: turn on <b>PIN lock</b> and choose a 4-digit PIN.</li><li>Choose Light, Dark or System theme while you're there.</li><li><kbd>☰</kbd> → <b>Backup</b> → <b>Copy backup</b>, and paste it somewhere safe, such as a note or an email to yourself.</li></ol>
+          <p class="note">Bachat never uploads your data. If you lose or reset your phone, the backup is the only way to get it back.</p>
+          <button class="mark-done" type="button">Mark as done</button>
+        </div>
+      </div>
+    </div>
+    <div class="foot" style="grid-column:1/-1"><span>Next: recording money and reading your reports.</span><button class="next" type="button" data-goto="daily">Page 2: Everyday use →</button></div>
+  </section>
+
+  <!-- PAGE 2 -->
+  <section class="page" id="daily" role="tabpanel" aria-labelledby="tab-daily" hidden>
+    <div class="lead"><h2>Using Bachat day to day</h2><p>Most days you'll only tap the gold <b>+</b>. Pick a screen below to see what each part does.</p></div>
+
+    <div class="phonecol">
+      <div class="screens" role="group" aria-label="Choose a screen">
+        <button type="button" data-scr="add" aria-pressed="true">Add money</button>
+        <button type="button" data-scr="menu" aria-pressed="false">Menu</button>
+        <button type="button" data-scr="plan" aria-pressed="false">Budgets</button>
+      </div>
+      <div class="phone"><div class="screen" id="phone2"></div></div>
+      <div class="tip" id="tip2" aria-live="polite"><b>Tap a gold dot</b><p>Each dot explains one part of this screen.</p></div>
+    </div>
+
+    <div class="steps">
+      <div class="step" open>
+        <button type="button" aria-expanded="true"><span class="n">+</span><span class="t"><b>Record spending and income</b><span>Takes about five seconds</span></span><span class="chev" aria-hidden="true">›</span></button>
+        <div class="body">
+          <ol><li>Tap the gold <b>+</b>. Choose <b>Expense</b>, <b>Income</b> or <b>Transfer</b>.</li><li>Type the amount, pick a category and the account it came from.</li><li>Tap <b>Save</b>. Your balance and budgets update immediately.</li></ol>
+          <p>To fix a mistake, tap the entry in <b>Activity</b> to edit or delete it. Use the search box and filters there to find anything.</p>
+        </div>
+      </div>
+      <div class="step">
+        <button type="button" aria-expanded="false"><span class="n">⇄</span><span class="t"><b>Move money between accounts</b><span>ATM withdrawals, card payments</span></span><span class="chev" aria-hidden="true">›</span></button>
+        <div class="body" hidden><p>Use <b>Transfer</b> when money moves between your own accounts, such as cash from an ATM or paying your credit card. Transfers don't count as spending or income, so your monthly totals stay accurate.</p></div>
+      </div>
+      <div class="step">
+        <button type="button" aria-expanded="false"><span class="n">↻</span><span class="t"><b>Recurring payments</b><span>Rent, bills, salary, committee</span></span><span class="chev" aria-hidden="true">›</span></button>
+        <div class="body" hidden>
+          <ol><li>Tap <b>Recurring</b> on Home, or <kbd>☰</kbd> → <b>Recurring payments</b>.</li><li>Add the name, amount, category and how often it repeats.</li><li>When it's due, it appears under <b>Upcoming</b> on Home. Tap <b>Record</b> to add it in one tap.</li></ol>
+        </div>
+      </div>
+      <div class="step">
+        <button type="button" aria-expanded="false"><span class="n">₨</span><span class="t"><b>Budgets and "Safe to spend"</b><span>Monthly limits per category</span></span><span class="chev" aria-hidden="true">›</span></button>
+        <div class="body" hidden>
+          <ol><li><kbd>☰</kbd> → <b>Budgets</b>. Set a monthly limit for the categories you care about, or tap <b>Suggest from my spending</b>.</li><li>Home shows how much of your budget is used and how much is <b>safe to spend per day</b> for the rest of the month.</li><li>Bars turn amber near the limit and red when you go over.</li></ol>
+          <p>Changed your mind? <b>Clear all budgets</b> removes them all.</p>
+        </div>
+      </div>
+      <div class="step">
+        <button type="button" aria-expanded="false"><span class="n">⇆</span><span class="t"><b>Lent &amp; owed</b><span>Who owes you, whom you owe</span></span><span class="chev" aria-hidden="true">›</span></button>
+        <div class="body" hidden>
+          <p>Tap <b>Lend</b> on Home, or <kbd>☰</kbd> → <b>Lent &amp; owed</b>. Record money you lend or borrow, and part payments as they happen. Your <b>Total balance</b> on Home already adds what others owe you and subtracts what you owe.</p>
+        </div>
+      </div>
+      <div class="step">
+        <button type="button" aria-expanded="false"><span class="n">⚑</span><span class="t"><b>Goals and Insights</b><span>Save for something, see where money goes</span></span><span class="chev" aria-hidden="true">›</span></button>
+        <div class="body" hidden>
+          <p><b>Goals:</b> tap <b>Create</b>, name the goal (such as Umrah or a new phone), set the target and date, and add savings as you go. Finished goals move to <b>Achieved</b>.</p>
+          <p><b>Insights:</b> income vs spending by month, a breakdown chart (switch between Expense and Income), the financial year from July to June, and tips. Tap a category to see its entries.</p>
+        </div>
+      </div>
+      <div class="step">
+        <button type="button" aria-expanded="false"><span class="n">⤓</span><span class="t"><b>Back up and update safely</b><span>Do this once a month</span></span><span class="chev" aria-hidden="true">›</span></button>
+        <div class="body" hidden>
+          <ol><li><kbd>☰</kbd> → <b>Backup</b> → <b>Copy backup</b> and keep it somewhere safe. <b>Copy CSV</b> gives a spreadsheet of all entries.</li><li>To restore, paste a backup into the box and tap <b>Restore</b>.</li><li>New Android versions install straight over the old one and keep your data.</li></ol>
+          <p class="warn">Only download Bachat from this page. Never install a Bachat file someone sends you directly.</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot" style="grid-column:1/-1"><button class="next" type="button" data-goto="setup">← Page 1: Set up</button><span>Tap the eye on the balance card to hide amounts when others can see your screen.</span></div>
+    <div class="foot" style="grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px"><span>© 2026 Abdullah Khan. All rights reserved. Bachat may be installed for personal use only.</span></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const store = { get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+
+  // iPhone helpers
+  const appUrl = new URL("__APPURL__", location.href).href;
+  const cb=$("#copyApp"); if(cb) cb.onclick=async()=>{ try{ await navigator.clipboard.writeText(appUrl); $("#copyMsg").textContent="Link copied. Paste it into Safari's address bar."; }catch(e){ $("#copyMsg").textContent="Copy this link into Safari: "+appUrl; } };
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)){ const ic=$("#iosCard"); ic.parentElement.insertBefore(ic, ic.parentElement.children[1]); }
+
+  // tabs + hash
+  function go(id, push){
+    if(id!=="setup" && id!=="daily") id="setup";
+    $$('[role=tab]').forEach(t=>t.setAttribute("aria-selected", t.getAttribute("aria-controls")===id));
+    $$('[role=tabpanel]').forEach(p=>p.hidden = p.id!==id);
+    if(push && location.hash!=="#"+id) history.replaceState(null,"","#"+id);
+  }
+  $$('[role=tab]').forEach(t=>t.onclick=()=>{ go(t.getAttribute("aria-controls"),true); window.scrollTo({top:0}); });
+  $$('[data-goto]').forEach(b=>b.onclick=()=>{ go(b.dataset.goto,true); window.scrollTo({top:0}); });
+  window.addEventListener("hashchange",()=>go(location.hash.slice(1)));
+  go(location.hash.slice(1));
+
+  // accordions
+  $$('.step>button').forEach(b=>b.onclick=()=>{ const s=b.parentElement, open=!s.hasAttribute("open");
+    s.toggleAttribute("open",open); b.setAttribute("aria-expanded",open); s.querySelector(".body").hidden=!open; });
+
+  // setup checklist
+  const done = store.get("bachat-guide-done") || {};
+  function paint(){ const steps=$$('[data-group=setup] .step'); let n=0;
+    steps.forEach(s=>{ const d=!!done[s.dataset.id]; if(d) n++; s.classList.toggle("done",d); const b=s.querySelector(".mark-done"); b.textContent=d?"Done ✓":"Mark as done"; b.setAttribute("aria-pressed",d); });
+    $("#progText").textContent = n===4 ? "All set! Head to page 2." : `${n} of 4 done`; $("#progBar").style.width = (n/4*100)+"%"; }
+  $$('.mark-done').forEach(b=>b.onclick=()=>{ const id=b.closest(".step").dataset.id; done[id]=!done[id]; store.set("bachat-guide-done",done); paint();
+    if(done[id]){ const next=b.closest(".step").nextElementSibling; if(next && !next.hasAttribute("open")) next.querySelector("button").click(); } });
+  paint();
+  const first=$('[data-group=setup] .step:not(.done)'); if(first) first.querySelector("button").click();
+
+  // hotspots
+  const TIPS = {
+    menu:["Menu (☰)","Everything lives here: Accounts, Budgets, Lent & owed, Recurring payments, Categories, Import, Backup and Settings."],
+    month:["Month","Tap ‹ or › to look at another month. Home, Activity, Insights and Budgets all follow it."],
+    total:["Total balance","Your real position: money in your accounts, plus what others owe you, minus what you owe. Tap the eye to hide amounts."],
+    quick:["Shortcuts","One tap to record an expense, income, transfer or loan, or to open Recurring payments."],
+    dock:["Bottom bar","Home, Activity (every entry, searchable), the gold + to add money, Goals and Insights."],
+    seg:["Type","Expense for spending, Income for money coming in, Transfer for moving money between your own accounts."],
+    amt:["Amount","Type the amount in rupees. Add a short description if you like, such as “Foodpanda dinner”."],
+    cat:["Category","Pick what it was for. Tap More to see all categories; you can add your own in ☰ → Categories."],
+    acc:["Paid from","Bachat picks the account you use most. Tap another if this came from somewhere else."],
+    save:["Save","Saves the entry. You can edit or delete it later from Activity."],
+    dacc:["Accounts","Balances, logos, what counts in your total, and adding new accounts."],
+    dpeople:["Lent & owed","Money you lent or borrowed, part payments, and who still owes what."],
+    drec:["Recurring payments","Bills and salary that repeat. Due items appear on Home."],
+    dimp:["Import from Hysab Kytab","Load your Hysab Kytab export (.xls or .xlsx). Replaces the data in Bachat."],
+    dback:["Backup","Copy a backup or a spreadsheet of everything, and restore from a backup."],
+    pused:["Budget used","How much of this month's budget you've spent across all categories."],
+    psafe:["Safe to spend","What's left in your budget divided by the days left in the month."],
+    prow:["Category budget","Each bar is one category. Amber means close to the limit, red means over."],
+  };
+  function placeHots(root){
+    const rb=root.getBoundingClientRect();
+    root.querySelectorAll(".hot").forEach(h=>{ const t=root.querySelector(`[data-h="${h.dataset.tip}"]`).getBoundingClientRect();
+      const x=Math.min(t.right-rb.left+14, rb.width-16), y=t.top-rb.top+t.height/2;
+      h.style.left=x+"px"; h.style.top=Math.max(14,Math.min(rb.height-14,y))+"px"; });
+  }
+  function wireHots(root, tipEl){
+    root.querySelectorAll(".hot").forEach(h=>h.remove());
+    root.querySelectorAll("[data-h]").forEach((el,i)=>{ const b=document.createElement("button"); b.type="button"; b.className="hot"; b.dataset.tip=el.dataset.h;
+      b.setAttribute("aria-pressed","false"); b.setAttribute("aria-label", TIPS[el.dataset.h][0]); b.textContent=i+1; root.appendChild(b); });
+    placeHots(root);
+    root.querySelectorAll(".hot").forEach(h=>h.onclick=()=>{ root.querySelectorAll(".hot").forEach(x=>x.setAttribute("aria-pressed", x===h)); const [t,p]=TIPS[h.dataset.tip]; tipEl.innerHTML=`<b>${t}</b><p>${p}</p>`; });
+  }
+  wireHots($("#phone1"), $("#tip1"));
+
+  const dock = `<div class="dock"><span>Home</span><span>Activity</span><span class="plus">+</span><span>Goals</span><span>Insights</span></div>`;
+  const head = `<div class="sbar"></div><div class="shead"><span class="burger"><i></i></span><span class="m"></span><span class="month">‹ Nov 2026 ›</span></div>`;
+  const SCR = {
+    add: head+`<div class="sbody"><div class="greet"><b>Shaam bakhair</b></div><div class="card" style="opacity:.5"><div class="r"><b>Accounts</b></div></div></div>${dock}
+      <div class="sheet"><b style="font-family:var(--display);font-size:13px">Add transaction</b>
+        <div class="seg" data-h="seg"><span class="on">Expense</span><span>Income</span><span>Transfer</span></div>
+        <div class="amt" data-h="amt">Rs 1,250</div>
+        <div class="chips" data-h="cat"><span class="on">Food &amp; Drink</span><span>Transport</span><span>Grocery</span><span>Mobile</span><span>More</span></div>
+        <div class="chips" data-h="acc"><span class="on">Cash</span><span>Bank</span><span>Wallet</span></div>
+        <div class="save" data-h="save">Save</div></div>`,
+    menu: head+`<div class="sbody"></div>${dock}<div class="drawer"><div><b>بچت Bachat</b><span data-h="dacc">Accounts</span><span>Budgets</span><span data-h="dpeople">Lent &amp; owed</span><span data-h="drec">Recurring payments</span><span>Categories</span><span data-h="dimp">Import from Hysab Kytab</span><span data-h="dback">Backup</span><span>Settings</span><span>About &amp; help</span></div></div>`,
+    plan: head+`<div class="sbody"><b style="font-family:var(--display);font-size:15px">Budgets</b>
+        <div class="hero"><small>November</small><div class="big" data-h="pused" style="color:#fff;font-size:17px">Rs 31,400 of Rs 45,000</div><div class="bar" style="background:rgba(255,255,255,.2);margin-top:5px"><i style="width:70%;background:#F2C46D"></i></div><div data-h="psafe" style="margin-top:6px;font-size:9px;background:rgba(242,196,109,.18);display:inline-block;padding:2px 7px;border-radius:99px">Safe to spend Rs 1,700 a day</div></div>
+        <div class="card" data-h="prow"><div class="r"><span>Food &amp; Drink</span><b>Rs 9,200 / 12,000</b></div><div class="bar"><i style="width:77%"></i></div>
+          <div class="r"><span>Transport</span><b>Rs 7,600 / 8,000</b></div><div class="bar"><i style="width:95%;background:#D79A2B"></i></div>
+          <div class="r"><span>Shopping</span><b>Rs 11,300 / 10,000</b></div><div class="bar"><i style="width:100%;background:#C2453A"></i></div></div></div>${dock}`
+  };
+  function scr(k){ const ph=$("#phone2"); ph.innerHTML=SCR[k]; $$('[data-scr]').forEach(b=>b.setAttribute("aria-pressed", b.dataset.scr===k));
+    $("#tip2").innerHTML='<b>Tap a gold dot</b><p>Each dot explains one part of this screen. Amounts are examples.</p>'; wireHots(ph, $("#tip2")); }
+  $$('[data-scr]').forEach(b=>b.onclick=()=>scr(b.dataset.scr));
+  const replace=()=>{ placeHots($("#phone1")); placeHots($("#phone2")); };
+  window.addEventListener("resize", replace);
+  $$('[role=tab]').forEach(t=>t.addEventListener("click", replace)); $$('[data-goto]').forEach(t=>t.addEventListener("click", replace));
+  if(document.fonts) document.fonts.ready.then(replace);
+  scr("add");
+})();
+</script>
