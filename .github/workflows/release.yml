@@ -1,0 +1,71 @@
+name: Publish Bachat release (public downloads)
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci
+      - run: npx cap sync android
+      - name: Load private signing key
+        env:
+          KS: ${{ secrets.BACHAT_KEYSTORE }}
+        run: |
+          if [ -z "$KS" ]; then echo "::error::Signing key missing. Add the BACHAT_KEYSTORE and BACHAT_KEYSTORE_PASSWORD secrets (Settings > Secrets and variables > Actions)."; exit 1; fi
+          echo "$KS" | base64 -d > android/app/release.keystore
+      - name: Build APK
+        working-directory: android
+        env:
+          BACHAT_KEYSTORE_PASSWORD: ${{ secrets.BACHAT_KEYSTORE_PASSWORD }}
+        run: chmod +x gradlew && ./gradlew assembleRelease && cp app/build/outputs/apk/release/app-release.apk ../Bachat.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: Bachat.apk
+  iphone:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Build app (unsigned)
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/ && zip -qr Bachat.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: Bachat.ipa
+  publish:
+    needs: [android, iphone]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Bachat ${{ github.ref_name }}
+          body: |
+            **Android:** download **Bachat.apk** below, open it on your phone and allow the install.
+            **iPhone:** download **Bachat.ipa** on a Windows PC or Mac and install it with Sideloadly (free Apple ID; re-install every 7 days).
+            Bachat works fully offline. Your money data stays on your phone and is never uploaded.
+          files: |
+            Bachat.apk
+            Bachat.ipa

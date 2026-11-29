@@ -36,13 +36,22 @@ jobs:
       - name: Sync Capacitor Android
         run: npx cap sync android
 
+      - name: Load private signing key
+        env:
+          KS: ${{ secrets.BACHAT_KEYSTORE }}
+        run: |
+          if [ -z "$KS" ]; then echo "::error::Signing key missing. Add the BACHAT_KEYSTORE and BACHAT_KEYSTORE_PASSWORD secrets (Settings > Secrets and variables > Actions)."; exit 1; fi
+          echo "$KS" | base64 -d > android/app/release.keystore
+
       - name: Build Android APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleRelease
+        env:
+          BACHAT_KEYSTORE_PASSWORD: ${{ secrets.BACHAT_KEYSTORE_PASSWORD }}
+        run: chmod +x gradlew && ./gradlew assembleRelease && cp app/build/outputs/apk/release/app-release.apk ../Bachat.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: bachat-android-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: Bachat.apk
           if-no-files-found: error
