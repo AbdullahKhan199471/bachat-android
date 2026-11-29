@@ -128,6 +128,14 @@ h2{font-family:var(--display);font-weight:600;font-size:18px;margin:0;letter-spa
 .ico.pic,.cdot:has(img){border:1px solid var(--line);overflow:hidden}
 .ico img,.cdot img{width:100%;height:100%;object-fit:contain;display:block}
 .picbtn{border:0;cursor:pointer;padding:0}
+.netsub{display:block;text-transform:none;letter-spacing:0;font-weight:500;opacity:.75;font-size:11px;margin-top:2px}
+.netlines{position:relative;z-index:1;display:grid;gap:3px;margin:-8px 0 12px;font-size:13px}
+.netlines div{display:flex;justify-content:space-between;gap:12px;max-width:340px}
+.netlines span{opacity:.8}
+.netlines b{font-weight:600}
+.netlines b.p{color:#A8EBC9}
+.netlines b.m{color:#FFC2B8}
+.big.minus{color:#FFD3CB}
 .invnote{font-size:13px;opacity:.85;margin:-10px 0 12px;position:relative;z-index:1}
 .ico.sm{width:34px;height:34px;border-radius:10px}
 .ico.sm svg{width:18px;height:18px}
@@ -323,8 +331,9 @@ details.addbox[open] summary{margin-bottom:10px}
   <section class="view" id="view-home">
     <div class="greet"><b id="greetHi">Assalam o Alaikum</b><span id="greetDate"></span></div>
     <div class="panel hero">
-      <div class="hero-top"><span class="label">Total balance</span><button class="eye" id="eyeBtn" type="button" aria-label="Hide balances" aria-pressed="false"></button></div>
+      <div class="hero-top"><span class="label">Total balance <small class="netsub">after what you owe &amp; are owed</small></span><button class="eye" id="eyeBtn" type="button" aria-label="Hide balances" aria-pressed="false"></button></div>
       <div class="big" id="totalBig"></div>
+      <div class="netlines" id="netLines"></div>
       <div class="invnote" id="invNote" hidden></div>
       <div class="budgetline" id="budgetLine"><div class="bl-top"><span id="blText"></span><span id="blDays"></span></div><div class="bl-track" id="blTrack"><div class="bl-fill" id="blFill"></div></div><div class="safe" id="safe" hidden></div></div>
       <div class="hero-row hero-stats">
@@ -985,7 +994,13 @@ function render(){
   $("monthLabel").textContent = ymLabel(selYM);
   $("mNext").disabled = selYM >= thisYM;
   const mt = monthTx(selYM), inc = sumT(mt,"in"), exp = sumT(mt,"out"), bal = balances();
-  $("totalBig").textContent = rs(S.accounts.filter(a=>!a.ex).reduce((s,a)=>s+bal[a.id],0));
+  { const inAcc = S.accounts.filter(a=>!a.ex).reduce((s,a)=>s+bal[a.id],0);
+    const open = S.debts.filter(d=>d.status==="open");
+    const owedMe = open.filter(d=>d.kind!=="borrowed").reduce((a,d)=>a+d.a,0), iOwe = open.filter(d=>d.kind==="borrowed").reduce((a,d)=>a+d.a,0);
+    const net = inAcc + owedMe - iOwe;
+    $("totalBig").textContent = (net>0 && !S.settings.hide ? "+" : "") + rs(net);
+    $("totalBig").classList.toggle("minus", net<0);
+    $("netLines").innerHTML = `<div><span>In your accounts</span><b>${rs(inAcc)}</b></div><div><span>Others owe you</span><b class="p">${S.settings.hide?"":"+ "}${rs(owedMe)}</b></div><div><span>You owe</span><b class="m">${S.settings.hide?"":"− "}${rs(iOwe).replace("−","")}</b></div>`; }
   { const ex = S.accounts.filter(a=>a.ex && Math.round(bal[a.id])); $("invNote").hidden = !ex.length;
     $("invNote").textContent = ex.length ? `Plus ${rs(ex.reduce((s,a)=>s+bal[a.id],0))} in ${ex.map(a=>a.n).join(", ")} (kept out of total)` : ""; }
   $("inc").textContent = rs(inc); $("exp").textContent = rs(exp); $("net").textContent = rs(inc-exp);
@@ -1000,8 +1015,7 @@ function render(){
     const left = dim(thisYM)-now.getDate()+1, room = tb-spb;
     $("safe").hidden = !(tb && selYM===thisYM);
     $("safe").innerHTML = room>=0 ? `Safe to spend <b>${rs(Math.floor(room/left))}</b> a day` : `Over budget by <b>${rs(-room)}</b>`; }
-  { const h=now.getHours(); $("greetHi").textContent = h<12?"Subah bakhair":h<17?"Assalam o Alaikum":"Shaam bakhair";
-    $("greetDate").textContent = now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
+  setGreeting();
 
   // accounts
   $("accList").innerHTML = `<div class="acc-scroll">${S.accounts.map(a=>`<button type="button" class="acard" data-accfilter="${a.id}" aria-label="${esc(a.n)} transactions"><span class="ico sm${a.img?" pic":""}" style="background:${accBg(a)}">${accPic(a)}</span><b>${esc(a.n)}</b><small>${ACC_TYPE[a.type]||"Account"}${a.ex?" · not in total":""}</small><span class="amt ${bal[a.id]<0?"neg":""}">${rs(bal[a.id])}</span></button>`).join("")}</div>`;
@@ -1540,6 +1554,10 @@ function hkImport(sheets){
 let pendingImport = null;
 const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 function b64ToBuf(b64){ const bin = atob(b64.replace(/^data:[^,]*,/, "")); const u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+function setGreeting(){ const d=new Date(), h=d.getHours();
+  const [w,sub] = h>=4&&h<12 ? ["Subah bakhair","Good morning"] : h>=12&&h<16 ? ["Dopahar bakhair","Good afternoon"] : h>=16&&h<20 ? ["Shaam bakhair","Good evening"] : ["Shab bakhair","Good night"];
+  $("greetHi").textContent = w; $("greetDate").textContent = sub+" · "+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
+setInterval(setGreeting, 60000);
 let picFor = null;
 function imgToLogo(src){ return new Promise((ok,bad)=>{ const im=new Image(); im.onload=()=>{ const n=128, c=document.createElement("canvas"); c.width=c.height=n; const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,n,n);
   const k=Math.min((n-12)/im.width,(n-12)/im.height); const w=im.width*k, h=im.height*k; x.drawImage(im,(n-w)/2,(n-h)/2,w,h); ok(c.toDataURL("image/png")); }; im.onerror=()=>bad(new Error("That image couldn't be read")); im.src=src; }); }
