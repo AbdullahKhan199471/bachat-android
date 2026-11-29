@@ -54,8 +54,8 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var
 .tap:active{background:var(--bg)}
 .brand{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:-.02em;min-width:0}
 .mark{height:38px;min-width:38px;padding:0 9px;border-radius:12px;background:var(--accent);display:inline-grid;place-items:center;color:var(--surface);font-size:18px;flex:none}
-.mark.ur{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic","Geeza Pro","Segoe UI",serif;font-weight:700;font-size:19px;line-height:1;padding:0 10px 5px;letter-spacing:0}
-.mark.big{height:60px;min-width:60px;font-size:30px;border-radius:18px;padding:0 14px 9px}
+.mark.ur{width:38px;min-width:38px;height:38px;padding:0;font-size:0;color:transparent;background:url(data:image/png;base64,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) center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.mark.ur.big{width:60px;min-width:60px;height:60px;border-radius:18px}
 .bname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hright{display:flex;align-items:center;gap:8px}
 .monthnav{display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:3px}
@@ -125,6 +125,10 @@ h2{font-family:var(--display);font-weight:600;font-size:18px;margin:0;letter-spa
 .amtwrap span{font-weight:700;color:var(--muted);font-size:18px}
 .amtwrap .bigamt{border:0;width:auto;max-width:70%;text-align:left;padding:4px 0;min-height:0}
 .ico svg{width:20px;height:20px}
+.ico.pic,.cdot:has(img){border:1px solid var(--line);overflow:hidden}
+.ico img,.cdot img{width:100%;height:100%;object-fit:contain;display:block}
+.picbtn{border:0;cursor:pointer;padding:0}
+.invnote{font-size:13px;opacity:.85;margin:-10px 0 12px;position:relative;z-index:1}
 .ico.sm{width:34px;height:34px;border-radius:10px}
 .ico.sm svg{width:18px;height:18px}
 .toast button{background:none;border:0;color:var(--accent-soft);font:700 14px var(--body);margin-left:12px;cursor:pointer;text-decoration:underline;padding:4px}
@@ -138,8 +142,6 @@ h2{font-family:var(--display);font-weight:600;font-size:18px;margin:0;letter-spa
 .hero-stats b{font-size:clamp(13px,3.9vw,17px)}
 .bname.ur{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic","Geeza Pro","Segoe UI",serif;font-weight:700;font-size:22px;line-height:1;padding-bottom:6px;color:var(--ink);overflow:visible}
 .dhead b.ur{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic","Geeza Pro",serif;font-size:24px;line-height:1.5;display:block}
-.mark.ur{font-size:22px}
-.mark.ur.big{font-size:34px}
 #fyRow b{white-space:normal;font-size:15px;overflow-wrap:anywhere}
 .grid2{display:grid;gap:16px;grid-template-columns:1fr}
 .donut-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -323,6 +325,7 @@ details.addbox[open] summary{margin-bottom:10px}
     <div class="panel hero">
       <div class="hero-top"><span class="label">Total balance</span><button class="eye" id="eyeBtn" type="button" aria-label="Hide balances" aria-pressed="false"></button></div>
       <div class="big" id="totalBig"></div>
+      <div class="invnote" id="invNote" hidden></div>
       <div class="budgetline" id="budgetLine"><div class="bl-top"><span id="blText"></span><span id="blDays"></span></div><div class="bl-track" id="blTrack"><div class="bl-fill" id="blFill"></div></div><div class="safe" id="safe" hidden></div></div>
       <div class="hero-row hero-stats">
         <div><b id="inc"></b><span>Income</span></div>
@@ -466,6 +469,7 @@ details.addbox[open] summary{margin-bottom:10px}
     <div class="subhead"><button class="back" type="button" data-back aria-label="Back" data-ic="back"></button><h1>Budgets</h1></div>
     <div class="panel">
       <div class="panel-head"><span class="totals" id="budgetSum"></span><button class="btn ghost sm" id="suggestBtn" type="button">Suggest from my spending</button></div>
+      <div style="text-align:right;margin:-4px 0 8px"><button class="linkbtn" data-clearbudgets="1" type="button">Clear all budgets</button></div>
       <div id="budgetList"></div>
       <button class="btn line sm" id="allBudgets" type="button" style="margin-top:8px"></button>
     </div>
@@ -546,6 +550,7 @@ details.addbox[open] summary{margin-bottom:10px}
       </ol>
       <button class="btn full" id="hkPick" type="button">Choose Hysab Kytab file</button>
       <input type="file" id="hkFile" accept=".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Hysab Kytab export file" hidden>
+      <input type="file" id="accPicFile" accept="image/*" aria-label="Account logo image" hidden>
       <p class="hint" id="hkHint"></p>
       <div id="hkPreview"></div>
       <button class="btn danger full" id="hkConfirm" type="button" hidden style="margin-top:10px">Replace my data with this import</button>
@@ -758,6 +763,8 @@ function catIcon(k){
 }
 const ci = k => svgI(catIcon(k));
 const ACC_ICON = {cash:"cash",bank:"bank",wallet:"mobile",savings:"piggy",invest:"invest"};
+const accPic = a => a.img ? `<img src="${a.img}" alt="">` : svgI(ACC_ICON[a.type]||"bank");
+const accBg = a => a.img ? "#fff" : `var(${ACC_COL[a.type]||"--c7"})`;
 const chipBtn = (forId,val,label,icon,color,on) => `<button type="button" class="chip" data-chipfor="${forId}" data-val="${esc(val)}" aria-pressed="${on}"><span class="cdot" style="background:${color}">${icon}</span>${esc(label)}</button>`;
 var catMore = false, usageCache = null;
 function refreshChips(){
@@ -769,7 +776,7 @@ function refreshChips(){
   if(sel && !shown.includes(sel)) shown = [...shown.slice(0,lim-1), sel];
   $("catChips").innerHTML = shown.map(k=>chipBtn("fCat",k,cat(k).n,ci(k),col(k),k===sel)).join("")
     + (list.length>lim ? `<button type="button" class="chip more" data-chipmore="1">${catMore?"Show fewer":"More ("+(list.length-shown.length)+")"}</button>` : "");
-  const ac = id => S.accounts.map(a=>chipBtn(id,a.id,a.n,svgI(ACC_ICON[a.type]||"bank"),`var(${ACC_COL[a.type]||"--c7"})`,String(a.id)===String($(id).value))).join("");
+  const ac = id => S.accounts.map(a=>chipBtn(id,a.id,a.n,accPic(a),accBg(a),String(a.id)===String($(id).value))).join("");
   $("accChips").innerHTML = ac("fAcc"); $("toChips").innerHTML = ac("fTo");
 }
 const ACC_COL = {cash:"--c6",bank:"--c2",wallet:"--c4",savings:"--c1",invest:"--c3"};
@@ -979,6 +986,8 @@ function render(){
   $("mNext").disabled = selYM >= thisYM;
   const mt = monthTx(selYM), inc = sumT(mt,"in"), exp = sumT(mt,"out"), bal = balances();
   $("totalBig").textContent = rs(S.accounts.filter(a=>!a.ex).reduce((s,a)=>s+bal[a.id],0));
+  { const ex = S.accounts.filter(a=>a.ex && Math.round(bal[a.id])); $("invNote").hidden = !ex.length;
+    $("invNote").textContent = ex.length ? `Plus ${rs(ex.reduce((s,a)=>s+bal[a.id],0))} in ${ex.map(a=>a.n).join(", ")} (kept out of total)` : ""; }
   $("inc").textContent = rs(inc); $("exp").textContent = rs(exp); $("net").textContent = rs(inc-exp);
   $("eyeBtn").innerHTML = svgI(S.settings.hide?"eyeoff":"eye"); $("eyeBtn").setAttribute("aria-pressed", !!S.settings.hide);
   $("eyeBtn").setAttribute("aria-label", S.settings.hide ? "Show balances" : "Hide balances");
@@ -995,15 +1004,16 @@ function render(){
     $("greetDate").textContent = now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
 
   // accounts
-  $("accList").innerHTML = `<div class="acc-scroll">${S.accounts.map(a=>`<button type="button" class="acard" data-accfilter="${a.id}" aria-label="${esc(a.n)} transactions"><span class="ico sm" style="background:var(${ACC_COL[a.type]||"--c7"})">${svgI(ACC_ICON[a.type]||"bank")}</span><b>${esc(a.n)}</b><small>${ACC_TYPE[a.type]||"Account"}${a.ex?" · not in total":""}</small><span class="amt ${bal[a.id]<0?"neg":""}">${rs(bal[a.id])}</span></button>`).join("")}</div>`;
+  $("accList").innerHTML = `<div class="acc-scroll">${S.accounts.map(a=>`<button type="button" class="acard" data-accfilter="${a.id}" aria-label="${esc(a.n)} transactions"><span class="ico sm${a.img?" pic":""}" style="background:${accBg(a)}">${accPic(a)}</span><b>${esc(a.n)}</b><small>${ACC_TYPE[a.type]||"Account"}${a.ex?" · not in total":""}</small><span class="amt ${bal[a.id]<0?"neg":""}">${rs(bal[a.id])}</span></button>`).join("")}</div>`;
   if(curView==="accounts"){
     $("accTotals").innerHTML = `<span>${S.accounts.length} accounts</span><span>Total <b>${rs(S.accounts.filter(a=>!a.ex).reduce((s,a)=>s+bal[a.id],0))}</b></span>`;
     $("accManage").innerHTML = S.accounts.map(a => {
       const used = S.txns.some(t=>t.acc==a.id||t.to==a.id) || S.recurring.some(r=>r.acc==a.id);
-      return `<div class="row" style="flex-wrap:wrap"><div class="ico" style="background:var(${ACC_COL[a.type]||"--c7"})">${svgI(ACC_ICON[a.type]||"bank")}</div>
+      return `<div class="row debtrow" style="flex-wrap:wrap"><button type="button" class="ico picbtn${a.img?" pic":""}" data-accpic="${a.id}" style="background:${accBg(a)}" aria-label="Add or change logo for ${esc(a.n)}">${accPic(a)}</button>
         <div class="mid"><div>${esc(a.n)}</div><small>${ACC_TYPE[a.type]||"Account"} · ${rs(bal[a.id])}</small></div>
-        <label class="check"><input type="checkbox" data-accex="${a.id}" ${a.ex?"":"checked"}>In total</label>
-        <button class="del" data-delacc="${a.id}" type="button" ${used?"disabled title=\"Has transactions, so it can't be deleted\"":""} aria-label="Delete ${esc(a.n)}">×</button></div>`;
+        <div class="actions"><label class="check"><input type="checkbox" data-accex="${a.id}" ${a.ex?"":"checked"}>In total</label>
+        <button class="btn line sm" data-accpic="${a.id}" type="button">${a.img?"Change logo":"Add logo"}</button>${a.img?`<button class="btn ghost sm" data-accpicdel="${a.id}" type="button">Remove</button>`:""}
+        <button class="del" data-delacc="${a.id}" type="button" ${used?"disabled title=\"Has transactions, so it can't be deleted\"":""} aria-label="Delete ${esc(a.n)}">×</button></div></div>`;
     }).join("") || `<div class="empty">No accounts yet. Add one below.</div>`;
   }
   // welcome
@@ -1345,6 +1355,9 @@ document.addEventListener("click", e => {
   else if(ds.ins){ insMode = ds.ins; render(); }
   else if(ds.bdcat){ if(insMode){ $("filterCat").value = ds.bdcat; $("filterAcc").value = "all"; txLimit = 60; show("txns"); } }
   else if(ds.delacc){ S.accounts = S.accounts.filter(a=>a.id!=ds.delacc); save(); fillSelects(); render(); toast("Account deleted"); }
+  else if(ds.accpic){ pickAccPic(ds.accpic); }
+  else if(ds.accpicdel){ delete acc(ds.accpicdel).img; save(); fillSelects(); render(); toast("Logo removed"); }
+  else if(ds.clearbudgets){ if(!el.dataset.armed){ el.dataset.armed="1"; el.textContent="Tap again to clear all budgets"; setTimeout(()=>{ if(el.isConnected){ delete el.dataset.armed; el.textContent="Clear all budgets"; } },5000); return; } S.budgets={}; save(); render(); delete el.dataset.armed; el.textContent="Clear all budgets"; toast("All budgets cleared"); }
   else if(ds.delcat){ delete S.cats[ds.delcat]; delete S.budgets[ds.delcat]; save(); fillSelects(); render(); toast("Category deleted"); }
   else if(ds.recpause){ const r=S.recurring.find(r=>r.id==ds.recpause); r.paused=!r.paused;
     if(!r.paused){ const lastDue = dateIn(thisYM,r.day) <= todayStr ? thisYM : ymAdd(thisYM,-1); if(!r.last || r.last<lastDue) r.last = lastDue; }
@@ -1521,15 +1534,22 @@ function hkImport(sheets){
   const main = (N.accounts.find(a=>a.type==="bank")||N.accounts[0]||{}).id;
   people.filter(p=>Math.abs(p.close)>=1).forEach(p=>N.debts.push({id:N.nextId++, kind:p.close>0?"lent":"borrowed", who:p.n, note:"From Hysab Kytab", a:Math.abs(p.close), acc:main, date:lastSeen[p.n.toLowerCase()]||todayStr, status:"open", imported:true}));
   if(!N.accounts.length) N.accounts.push({id:1,n:"Cash",type:"cash",opening:0,ex:false});
-  // budgets from last 3 months
-  const sp = {}; N.txns.filter(t=>t.t==="out" && t.date.slice(0,7)>=ymAdd(thisYM,-3) && t.date.slice(0,7)<thisYM).forEach(t=>sp[t.c]=(sp[t.c]||0)+t.a);
-  Object.keys(sp).forEach(k=>{ if(!N.cats[k].sys) N.budgets[k] = Math.ceil(sp[k]/3/500)*500; });
   const dates = N.txns.map(t=>t.date).sort();
   return {state:N, info:{acc:N.accounts.length, people:N.debts.length, tx:N.txns.length, cats:Object.keys(N.cats).filter(k=>!N.cats[k].sys).length, from:dates[0], to:dates[dates.length-1]}};
 }
 let pendingImport = null;
 const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 function b64ToBuf(b64){ const bin = atob(b64.replace(/^data:[^,]*,/, "")); const u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+let picFor = null;
+function imgToLogo(src){ return new Promise((ok,bad)=>{ const im=new Image(); im.onload=()=>{ const n=128, c=document.createElement("canvas"); c.width=c.height=n; const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,n,n);
+  const k=Math.min((n-12)/im.width,(n-12)/im.height); const w=im.width*k, h=im.height*k; x.drawImage(im,(n-w)/2,(n-h)/2,w,h); ok(c.toDataURL("image/png")); }; im.onerror=()=>bad(new Error("That image couldn't be read")); im.src=src; }); }
+async function setAccLogo(src){ try{ const a=acc(picFor); if(!a) return; a.img = await imgToLogo(src); save(); fillSelects(); render(); toast(`Logo set for ${a.n}`); } catch(e){ toast(e.message); } }
+async function pickAccPic(id){ picFor=id;
+  if(isNative()){ try{ const FP = window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin("FilePicker") : window.Capacitor.Plugins.FilePicker;
+      const res = await FP.pickImages({limit:1, readData:true}); const f = res && res.files && res.files[0]; if(!f||!f.data) return;
+      await setAccLogo(`data:${f.mimeType||"image/png"};base64,${f.data}`); } catch(e){ if(!/cancel/i.test(String(e&&e.message))) toast("Couldn't open your photos"); } }
+  else $("accPicFile").click(); }
+$("accPicFile").onchange = e => { const f=e.target.files[0]; e.target.value=""; if(!f) return; const r=new FileReader(); r.onload=()=>setAccLogo(r.result); r.readAsDataURL(f); };
 async function pickImport(){
   if(isNative()){
     try {
