@@ -24,7 +24,19 @@ head = '''<!doctype html>
 i = s.index('</style>') + len('</style>')
 sw = '''<script>
 if ("serviceWorker" in navigator && location.protocol === "https:" && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
-  navigator.serviceWorker.register("sw.js").catch(function(){});
+  var hadCtrl = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").then(function(reg){
+    document.addEventListener("visibilitychange", function(){ if(!document.hidden) reg.update().catch(function(){}); });
+  }).catch(function(){});
+  navigator.serviceWorker.addEventListener("controllerchange", function(){
+    if(!hadCtrl){ hadCtrl = true; return; }
+    var b = document.getElementById("updBanner"); if(!b) return;
+    document.getElementById("updTitle").textContent = "Bachat has been updated";
+    document.getElementById("updText").textContent = "Tap Refresh to start using the new version.";
+    var btn = document.getElementById("updBtn"); btn.textContent = "Refresh"; btn.removeAttribute("href");
+    btn.onclick = function(e){ e.preventDefault(); location.reload(); };
+    b.hidden = false;
+  });
 }
 </script>'''
 s = head + s[:i] + '\n</head><body>\n' + s[i:] + '\n' + sw + '\n</body></html>\n'

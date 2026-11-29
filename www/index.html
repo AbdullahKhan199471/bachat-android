@@ -136,6 +136,9 @@ h2{font-family:var(--display);font-weight:600;font-size:18px;margin:0;letter-spa
 .netlines b.p{color:#A8EBC9}
 .netlines b.m{color:#FFC2B8}
 .big.minus{color:#FFD3CB}
+.upd{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--surface))}
+.upd p{color:var(--muted);font-size:13px;margin:2px 0 0}
+.upd .btn{text-decoration:none;background:var(--gold);color:var(--gold-ink)}
 .invnote{font-size:13px;opacity:.85;margin:-10px 0 12px;position:relative;z-index:1}
 .ico.sm{width:34px;height:34px;border-radius:10px}
 .ico.sm svg{width:18px;height:18px}
@@ -329,6 +332,10 @@ details.addbox[open] summary{margin-bottom:10px}
 
   <!-- HOME -->
   <section class="view" id="view-home">
+    <div class="panel upd" id="updBanner" hidden role="status">
+      <div><b id="updTitle">A new version of Bachat is ready</b><p id="updText">Download it and install over this one. Your data stays.</p></div>
+      <a class="btn" id="updBtn" href="https://github.com/AbdullahKhan199471/bachat-android/releases/latest/download/Bachat.apk">Download update</a>
+    </div>
     <div class="greet"><b id="greetHi">Assalam o Alaikum</b><span id="greetDate"></span></div>
     <div class="panel hero">
       <div class="hero-top"><span class="label">Total balance <small class="netsub">after what you owe &amp; are owed</small></span><button class="eye" id="eyeBtn" type="button" aria-label="Hide balances" aria-pressed="false"></button></div>
@@ -614,7 +621,7 @@ details.addbox[open] summary{margin-bottom:10px}
     <div class="panel about">
       <span class="mark ur big" lang="ur" aria-hidden="true">ب</span>
       <h2>Bachat</h2>
-      <p class="sub">A simple money tracker. Version 1.4. Everything you enter stays on this phone. Nothing is sent anywhere.</p>
+      <p class="sub">A simple money tracker. Version <span id="appVer"></span>. Everything you enter stays on this phone. Your money data is never sent anywhere.</p>
       <p class="sub" style="font-size:12px">© 2026 Abdullah Khan. All rights reserved.</p>
     </div>
     <div class="panel faq">
@@ -1559,6 +1566,22 @@ function setGreeting(){ const d=new Date(), h=d.getHours();
   const [w,sub] = h>=4&&h<12 ? ["Subah bakhair","Good morning"] : h>=12&&h<16 ? ["Dopahar bakhair","Good afternoon"] : h>=16&&h<20 ? ["Shaam bakhair","Good evening"] : ["Shab bakhair","Good night"];
   $("greetHi").textContent = w; $("greetDate").textContent = sub+" · "+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
 setInterval(setGreeting, 60000);
+const APP_VERSION = "1.5";
+$("appVer").textContent = APP_VERSION;
+const verNum = v => String(v).replace(/^v/,"").split(".").map(n=>parseInt(n)||0);
+const newer = (a,b) => { const x=verNum(a), y=verNum(b); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
+async function checkAppUpdate(){
+  // Android app only: asks GitHub for the latest version number (no personal data is sent).
+  if(!isNative()) return;
+  try{ const last = +localStorage.getItem("bachat-updcheck")||0; if(Date.now()-last < 6*3600e3 && !localStorage.getItem("bachat-updver")) return;
+    let v = localStorage.getItem("bachat-updver");
+    if(Date.now()-last >= 6*3600e3){ const r = await fetch("https://api.github.com/repos/AbdullahKhan199471/bachat-android/releases/latest",{headers:{Accept:"application/vnd.github+json"}});
+      if(!r.ok) return; v = ((await r.json()).tag_name||"").replace(/^v/,""); localStorage.setItem("bachat-updcheck", Date.now()); localStorage.setItem("bachat-updver", v); }
+    if(v && newer(v, APP_VERSION)){ $("updTitle").textContent = `Bachat ${v} is available`; $("updBanner").hidden = false; }
+  }catch(e){}
+}
+checkAppUpdate();
+document.addEventListener("visibilitychange", () => { if(!document.hidden) checkAppUpdate(); });
 let picFor = null;
 function imgToLogo(src){ return new Promise((ok,bad)=>{ const im=new Image(); im.onload=()=>{ const n=128, c=document.createElement("canvas"); c.width=c.height=n; const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,n,n);
   const k=Math.min((n-12)/im.width,(n-12)/im.height); const w=im.width*k, h=im.height*k; x.drawImage(im,(n-w)/2,(n-h)/2,w,h); ok(c.toDataURL("image/png")); }; im.onerror=()=>bad(new Error("That image couldn't be read")); im.src=src; }); }
@@ -1646,7 +1669,19 @@ if(posted) setTimeout(()=>toast(`${posted} recurring payment${posted>1?"s":""} l
 
 <script>
 if ("serviceWorker" in navigator && location.protocol === "https:" && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
-  navigator.serviceWorker.register("sw.js").catch(function(){});
+  var hadCtrl = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").then(function(reg){
+    document.addEventListener("visibilitychange", function(){ if(!document.hidden) reg.update().catch(function(){}); });
+  }).catch(function(){});
+  navigator.serviceWorker.addEventListener("controllerchange", function(){
+    if(!hadCtrl){ hadCtrl = true; return; }
+    var b = document.getElementById("updBanner"); if(!b) return;
+    document.getElementById("updTitle").textContent = "Bachat has been updated";
+    document.getElementById("updText").textContent = "Tap Refresh to start using the new version.";
+    var btn = document.getElementById("updBtn"); btn.textContent = "Refresh"; btn.removeAttribute("href");
+    btn.onclick = function(e){ e.preventDefault(); location.reload(); };
+    b.hidden = false;
+  });
 }
 </script>
 </body></html>
