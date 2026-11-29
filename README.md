@@ -25,3 +25,6 @@ Updates install over the top and keep your data. The one exception is moving fro
 
 ## Moving your data
 In the old app: Settings → Backup → copy. In the new app: Backup → paste → Restore. Or simply import your Hysab Kytab file again.
+
+## Copyright
+Copyright © 2026 Abdullah Khan. All rights reserved. You may install Bachat for personal use; copying, modifying or redistributing it is not permitted without written permission. See [LICENSE](LICENSE).
