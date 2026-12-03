@@ -217,6 +217,11 @@ textarea{font:13px ui-monospace,Menlo,Consolas,monospace;min-height:90px;resize:
 .key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .check{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-weight:500}
 .check input{width:auto}
+.seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 30%}
+form.add label.inl{flex-direction:row;align-items:center;gap:8px;font-weight:500}form.add label.inl input{width:auto}
+.pbal{padding:4px 0 8px}.pbal .big{font:800 30px var(--head);font-variant-numeric:tabular-nums}.pbal .big.neg{color:var(--bad)}.pacts{margin-bottom:6px}
+.mono{font:800 12px var(--head);letter-spacing:-.4px;line-height:1}.mono.m4{font-size:10px}.cdot .mono{font-size:7px}.cdot .mono.m4{font-size:5.5px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px 8px;margin:10px 0}.bgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:4px;font:600 11px var(--body);color:var(--ink);cursor:pointer;text-align:center}.bgrid .ico{width:48px;height:48px}
 details.addbox summary{cursor:pointer;font-weight:700;color:var(--accent);list-style:none;padding:6px 0}
 details.addbox summary::-webkit-details-marker{display:none}
 details.addbox[open] summary{margin-bottom:10px}
@@ -470,6 +475,7 @@ details.addbox[open] summary{margin-bottom:10px}
       <details class="addbox" id="accAdd">
         <summary>+ Add account</summary>
         <form class="add" id="accForm">
+          <div class="full actions"><button type="button" class="btn line sm" data-accbank="new">Pick a bank or wallet</button><span class="sub" id="aBankNote"></span></div>
           <label class="full">Name<input id="aName" required placeholder="e.g. HBL Current, Easypaisa"></label>
           <label>Type<select id="aType"><option value="cash">Cash</option><option value="bank">Bank</option><option value="wallet">Mobile wallet</option><option value="savings">Savings</option><option value="invest">Investment</option></select></label>
           <label>Current balance<input id="aOpen" type="number" step="any" required inputmode="decimal" value="0"></label>
@@ -494,24 +500,32 @@ details.addbox[open] summary{margin-bottom:10px}
 
   <!-- PEOPLE -->
   <section class="view" id="view-people" hidden>
-    <div class="subhead"><button class="back" type="button" data-back aria-label="Back" data-ic="back"></button><h1>Lent &amp; owed</h1></div>
-    <div class="panel">
+    <div class="subhead"><button class="back" type="button" data-back aria-label="Back" data-ic="back"></button><h1 id="pplTitle">Lent &amp; owed</h1></div>
+    <div class="panel" id="pplList">
       <div class="totals" id="debtTotals"></div>
       <div id="debtList"></div>
+    </div>
+    <div class="panel" id="pplDetail" hidden></div>
+    <div class="panel">
       <details class="addbox" id="debtAdd">
-        <summary>+ Add a record</summary>
+        <summary id="debtSum">+ Add an entry</summary>
         <form class="add" id="debtForm">
-          <div class="seg full" role="group" aria-label="Kind">
+          <div class="seg full wrap" role="group" aria-label="What happened">
             <button type="button" data-kind="lent" aria-pressed="true">I lent</button>
             <button type="button" data-kind="borrowed" aria-pressed="false">I borrowed</button>
-            <button type="button" data-kind="due" aria-pressed="false">Owed to me</button>
+            <button type="button" data-kind="got" aria-pressed="false">They paid me</button>
+            <button type="button" data-kind="paid" aria-pressed="false">I paid back</button>
+            <button type="button" data-kind="owed" aria-pressed="false">Owed to me</button>
           </div>
-          <label>Person or company<input id="dWho" required placeholder="e.g. Bilal"></label>
+          <label class="full">Person or company<input id="dWho" required placeholder="e.g. Danyal" list="pplNames" autocomplete="off"></label>
+          <datalist id="pplNames"></datalist>
           <label>Amount<input id="dAmt" type="number" min="0.01" step="any" required inputmode="decimal"></label>
-          <label>Note<input id="dNote" placeholder="e.g. Bike repair, unpaid salary"></label>
-          <label id="dAccLbl">From account<select id="dAcc"></select></label>
+          <label>Date<input id="dDate" type="date" required></label>
+          <label class="full" id="dAccLbl">From account<select id="dAcc"></select></label>
+          <label class="full">Note<input id="dNote" placeholder="e.g. Bike repair, rent share"></label>
+          <label class="full inl" id="dIncLbl" hidden><input type="checkbox" id="dInc"> Count this as income (e.g. unpaid salary or an invoice)</label>
           <p class="note full" id="dHelp"></p>
-          <button class="btn full" type="submit">Save record</button>
+          <button class="btn full" type="submit">Save entry</button>
         </form>
       </details>
     </div>
@@ -519,20 +533,25 @@ details.addbox[open] summary{margin-bottom:10px}
 
   <!-- RECURRING -->
   <section class="view" id="view-recurring" hidden>
-    <div class="subhead"><button class="back" type="button" data-back aria-label="Back" data-ic="back"></button><h1>Recurring payments</h1></div>
+    <div class="subhead"><button class="back" type="button" data-back aria-label="Back" data-ic="back"></button><h1>Recurring payments &amp; income</h1></div>
     <div class="panel">
-      <p class="sub" style="margin:0 0 6px">Added to your transactions automatically on the day they're due.</p>
+      <p class="sub" style="margin:0 0 6px">Bills, rent, subscriptions, salary or any regular income. They're added to your transactions automatically on the day they're due.</p>
       <div id="recList"></div>
       <details class="addbox">
-        <summary>+ Add recurring payment</summary>
+        <summary id="recSum">+ Add recurring payment or income</summary>
         <form class="add" id="recForm">
           <label class="full">Description<input id="rDesc" required placeholder="e.g. SNGPL gas bill, salary" autocomplete="off"></label>
           <label>Amount<input id="rAmt" type="number" min="0.01" step="any" required inputmode="decimal"></label>
-          <label>Type<select id="rType"><option value="out">Expense</option><option value="in">Income</option></select></label>
+          <div class="seg full" role="group" aria-label="Type"><button type="button" data-rtype="out" aria-pressed="true">Expense</button><button type="button" data-rtype="in" aria-pressed="false">Income</button></div>
+          <input type="hidden" id="rType" value="out">
           <label>Category<select id="rCat"></select></label>
           <label>Account<select id="rAcc"></select></label>
-          <label class="full">Day of month<input id="rDay" type="number" min="1" max="31" required value="1"></label>
-          <button class="btn full" type="submit">Add recurring payment</button>
+          <label>Repeats<select id="rFreq"><option value="monthly">Every month</option><option value="weekly">Every week</option><option value="yearly">Every year</option></select></label>
+          <label id="rDayLbl">Day of month<input id="rDay" type="number" min="1" max="31" required value="1"></label>
+          <label id="rWdLbl" hidden>Weekday<select id="rWd"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></label>
+          <label id="rMoLbl" hidden>Month<select id="rMo"><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></label>
+          <button class="btn full" type="submit" id="recSave">Add</button>
+          <button class="btn line full" type="button" id="recCancel" hidden>Cancel editing</button>
         </form>
       </details>
     </div>
@@ -649,7 +668,7 @@ details.addbox[open] summary{margin-bottom:10px}
     <button type="button" data-go="accounts"><span data-ic="bank"></span>Accounts</button>
     <button type="button" data-go="budgets"><span data-ic="pie"></span>Budgets</button>
     <button type="button" data-go="people"><span data-ic="debt"></span>Lent &amp; owed</button>
-    <button type="button" data-go="recurring"><span data-ic="rec"></span>Recurring payments</button>
+    <button type="button" data-go="recurring"><span data-ic="rec"></span>Recurring &amp; income</button>
     <button type="button" data-go="cats"><span data-ic="grid"></span>Categories</button>
   </div>
   <div class="dgroup">
@@ -660,6 +679,15 @@ details.addbox[open] summary{margin-bottom:10px}
   </div>
 </aside>
 
+<div class="scrim" id="bankScrim" hidden></div>
+<div class="sheet" id="bankSheet" role="dialog" aria-modal="true" aria-label="Choose an icon" hidden>
+  <div class="grab"></div>
+  <div class="sheet-head"><h2>Choose an icon</h2><button class="del" id="bankClose" type="button" aria-label="Close">✕</button></div>
+  <input id="bankQ" type="search" placeholder="Search banks and wallets" aria-label="Search banks and wallets" autocomplete="off">
+  <div class="bgrid" id="bankGrid"></div>
+  <div class="actions"><button class="btn line sm" type="button" data-bankupload id="bankUp">Upload my own logo</button><button class="btn ghost sm" type="button" data-bankclear>Use plain icon</button></div>
+  <p class="note">These are simple look-alike badges in each brand's colours, not official logos. Upload the real logo if you'd like it exact.</p>
+</div>
 <div class="scrim" id="scrim" hidden></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
   <div class="grab"></div>
@@ -780,8 +808,11 @@ function catIcon(k){
 }
 const ci = k => svgI(catIcon(k));
 const ACC_ICON = {cash:"cash",bank:"bank",wallet:"mobile",savings:"piggy",invest:"invest"};
-const accPic = a => a.img ? `<img src="${a.img}" alt="">` : svgI(ACC_ICON[a.type]||"bank");
-const accBg = a => a.img ? "#fff" : `var(${ACC_COL[a.type]||"--c7"})`;
+const BANKS = [["arif", "Arif Habib", "AH", "#0C4A6E", "#fff", "invest", "arif ?habib"], ["hmb", "Habib Metro", "HMB", "#D62027", "#fff", "bank", "habib ?metro|\\bhmb\\b"], ["konnect", "HBL Konnect", "K", "#00704A", "#fff", "wallet", "konnect"], ["hbl", "HBL", "HBL", "#00704A", "#fff", "bank", "\\bhbl\\b|habib bank"], ["omni", "UBL Omni / Digital", "Omni", "#0057B8", "#fff", "wallet", "omni|ubl ?digi|ubl ?wiz"], ["ubl", "UBL", "UBL", "#0057B8", "#fff", "bank", "\\bubl\\b|united bank"], ["mcb", "MCB", "MCB", "#0A7B3E", "#fff", "bank", "\\bmcb\\b"], ["meezan", "Meezan Bank", "MZN", "#7A1F5C", "#fff", "bank", "meezan"], ["abl", "Allied Bank", "ABL", "#1E4D9B", "#fff", "bank", "allied|\\babl\\b"], ["baf", "Bank Alfalah", "BAF", "#E11B22", "#fff", "bank", "alfalah|\\bbaf\\b"], ["askari", "Askari Bank", "ASK", "#00549F", "#fff", "bank", "askari"], ["faysal", "Faysal Bank", "FBL", "#0D6B3A", "#fff", "bank", "faysal"], ["sc", "Standard Chartered", "SC", "#0B7E50", "#fff", "bank", "standard ?chartered|\\bscb\\b"], ["bop", "Bank of Punjab", "BOP", "#00843D", "#fff", "bank", "bank of punjab|\\bbop\\b"], ["soneri", "Soneri Bank", "SNB", "#C8102E", "#fff", "bank", "soneri"], ["js", "JS Bank", "JS", "#004B8D", "#fff", "bank", "\\bjs ?bank"], ["summit", "Summit Bank", "SMB", "#1A4E8A", "#fff", "bank", "summit"], ["silk", "Silk Bank", "SLK", "#6D2A8F", "#fff", "bank", "silk"], ["bipl", "BankIslami", "BIP", "#00923F", "#fff", "bank", "bankislami|bank islami"], ["dib", "Dubai Islamic", "DIB", "#A6192E", "#fff", "bank", "dubai islamic|\\bdib\\b"], ["nbp", "National Bank", "NBP", "#0B6B3A", "#fff", "bank", "national bank|\\bnbp\\b"], ["sindh", "Sindh Bank", "SBL", "#1B7A3E", "#fff", "bank", "sindh bank"], ["ztbl", "ZTBL", "ZT", "#2E7D32", "#fff", "bank", "ztbl|zarai"], ["bok", "Bank of Khyber", "BOK", "#1F5FA8", "#fff", "bank", "khyber|\\bbok\\b"], ["apna", "Apna Microfinance", "APN", "#E31E24", "#fff", "bank", "apna"], ["mashreq", "Mashreq", "MSQ", "#F26B21", "#fff", "bank", "mashreq"], ["albaraka", "Al Baraka", "ABK", "#00539B", "#fff", "bank", "baraka"], ["citi", "Citibank", "CITI", "#056DAE", "#fff", "bank", "citi"], ["easypaisa", "Easypaisa", "EP", "#3DAE49", "#fff", "wallet", "easy ?paisa"], ["jazzcash", "JazzCash", "JC", "#ED1C24", "#fff", "wallet", "jazz ?cash|\\bjazz\\b"], ["nayapay", "NayaPay", "NP", "#F5603A", "#fff", "wallet", "naya ?pay"], ["sadapay", "SadaPay", "SP", "#00D1B2", "#0B2A26", "wallet", "sada ?pay"], ["upaisa", "UPaisa", "UP", "#E21F26", "#fff", "wallet", "upaisa|u paisa"], ["zindigi", "Zindigi", "ZND", "#12356B", "#fff", "wallet", "zindigi"], ["finja", "Finja", "FNJ", "#FF5B2E", "#fff", "wallet", "finja"], ["keenu", "Keenu", "KNU", "#7B3FF2", "#fff", "wallet", "keenu"], ["payoneer", "Payoneer", "PAY", "#FF4800", "#fff", "wallet", "payoneer"], ["wise", "Wise", "WISE", "#9FE870", "#163300", "wallet", "\\bwise\\b|transferwise"], ["binance", "Binance", "BNB", "#F0B90B", "#1E2329", "wallet", "binance"], ["paypal", "PayPal", "PP", "#003087", "#fff", "wallet", "paypal"]].map(b=>[b[0],b[1],b[2],b[3],b[4],b[5],new RegExp(b[6],"i")]);
+const bankOf = a => { if(a.bank==="none") return null; if(a.bank) return BANKS.find(b=>b[0]===a.bank)||null; if(a.type==="cash") return null; return BANKS.find(b=>b[6].test(a.n))||null; };
+const monoHtml = b => `<span class="mono${b[2].length>3?" m4":""}">${b[2]}</span>`;
+const accPic = a => { if(a.img) return `<img src="${a.img}" alt="">`; const b = bankOf(a); return b ? monoHtml(b) : svgI(ACC_ICON[a.type]||"bank"); };
+const accBg = a => { if(a.img) return "#fff"; const b = bankOf(a); return b ? `${b[3]};color:${b[4]}` : `var(${ACC_COL[a.type]||"--c7"})`; };
 const chipBtn = (forId,val,label,icon,color,on) => `<button type="button" class="chip" data-chipfor="${forId}" data-val="${esc(val)}" aria-pressed="${on}"><span class="cdot" style="background:${color}">${icon}</span>${esc(label)}</button>`;
 var catMore = false, usageCache = null;
 function refreshChips(){
@@ -814,27 +845,102 @@ const dLabel = d => new Date(d+"T00:00").toLocaleDateString("en-GB",{day:"numeri
 const ordinal = n => { const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); };
 
 /* ---------- recurring engine ---------- */
+const addDays = (ds,n) => { const [y,m,d]=ds.split("-").map(Number), x=new Date(y,m-1,d+n); return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`; };
+const isMonthly = r => !r.freq || r.freq==="monthly";
+function dueOn(r,d){
+  if(r.freq==="weekly") return new Date(d+"T00:00").getDay()===r.wd;
+  const y=Number(d.slice(0,4)), m=Number(d.slice(5,7)), dd=Number(d.slice(8,10));
+  return m===r.mo && dd===Math.min(r.day, dim(`${y}-${pad(m)}`));
+}
 function runRecurring(S){
   let added=0;
   for(const r of S.recurring){
     if(r.paused) continue;
-    let m = r.last ? ymAdd(r.last,1) : r.start;
-    while(m <= thisYM){
-      const date = dateIn(m,r.day);
-      if(date > todayStr) break;
-      if(S.accounts.some(a=>a.id==r.acc)){ S.txns.push({id:S.nextId++,d:r.d,a:r.a,c:r.c,t:r.t,acc:r.acc,date,rec:r.id}); added++; }
-      r.last = m; m = ymAdd(m,1);
+    const post = date => { if(S.accounts.some(a=>a.id==r.acc)){ S.txns.push({id:S.nextId++,d:r.d,a:r.a,c:r.c,t:r.t,acc:r.acc,date,rec:r.id}); added++; } };
+    if(isMonthly(r)){
+      let m = r.last ? ymAdd(r.last,1) : r.start;
+      while(m <= thisYM){
+        const date = dateIn(m,r.day);
+        if(date > todayStr) break;
+        post(date); r.last = m; m = ymAdd(m,1);
+      }
+    } else {
+      let d = r.lastDate ? addDays(r.lastDate,1) : (r.startDate||todayStr), guard = 0;
+      while(d <= todayStr && guard++ < 4000){ if(dueOn(r,d)) post(d); d = addDays(d,1); }
+      r.lastDate = todayStr;
     }
   }
   return added;
 }
-const nextDue = r => dateIn(r.last?ymAdd(r.last,1):r.start, r.day);
+function nextDue(r){
+  if(isMonthly(r)) return dateIn(r.last?ymAdd(r.last,1):r.start, r.day);
+  let d = r.lastDate ? addDays(r.lastDate,1) : (r.startDate||todayStr);
+  for(let i=0;i<800;i++){ if(dueOn(r,d)) return d; d = addDays(d,1); }
+  return d;
+}
+const WDN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], MONN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const recLbl = r => isMonthly(r) ? `Monthly on the ${ordinal(r.day)}` : r.freq==="weekly" ? `Every ${WDN[r.wd]}` : `Every ${ordinal(r.day)} ${MONN[r.mo-1]}`;
+
+/* ---------- lent & owed ledger ---------- */
+const r2 = n => Math.round(n*100)/100;
+const KIND = {lent:{s:1,t:"lend"}, paid:{s:1,t:"payback"}, owed:{s:1,t:null}, borrowed:{s:-1,t:"borrow"}, got:{s:-1,t:"repay"}, writeoff:{s:-1,t:"out"}, open:{s:0,t:null}};
+const KIND_LBL = {lent:"Lent",paid:"I paid back",owed:"Owed to me",borrowed:"Borrowed",got:"They paid me",writeoff:"Written off",open:"Opening balance"};
+const pBal = p => r2(p.entries.reduce((a,e)=>a+e.v,0));
+function ledgerTotals(){ let owedMe=0, iOwe=0; for(const p of S.people){ const b=pBal(p); if(b>0.004) owedMe+=b; else if(b<-0.004) iOwe-=b; } return {owedMe:r2(owedMe), iOwe:r2(iOwe)}; }
+const findPerson = n => { const k=String(n||"").trim().toLowerCase(); return S.people.find(p=>p.n.toLowerCase()===k); };
+function addEntry({who,k,a,acc,date,note,asIncome}){
+  let p = findPerson(who);
+  if(!p){ p = {id:S.nextId++, n:who.trim(), entries:[]}; S.people.push(p); }
+  const K = KIND[k], e = {id:S.nextId++, date, k, v:r2(K.s*a), note:note||""};
+  if(k!=="owed") e.acc = acc;
+  if(K.t){
+    const d = {lent:`Lent to ${p.n}`, borrowed:`Borrowed from ${p.n}`, got:`${p.n} paid back`, paid:`Paid back ${p.n}`, writeoff:`Bad debt — ${p.n}`}[k];
+    const t = {id:S.nextId++, d, a, c:"debt", t:K.t, acc, date, p:p.id};
+    if(k==="got" && asIncome){ t.t="in"; t.c=incCats()[0]||"income"; t.d=`${note||"Payment"} — ${p.n}`; }
+    if(k==="writeoff"){ t.c="baddebt"; t.noBal=true; }
+    S.txns.push(t); e.txn = t.id;
+  }
+  p.entries.push(e);
+  return p;
+}
+// keep ledger entries in step with their transactions (edited amount/date, deleted txn)
+function syncLedger(){
+  if(!S.people || !S.people.length) return;
+  const m = new Map(); for(const t of S.txns) m.set(t.id,t);
+  for(const p of S.people){
+    p.entries = p.entries.filter(e=>{
+      if(e.txn==null) return true;
+      const t = m.get(e.txn); if(!t) return false;
+      const sg = KIND[e.k] ? KIND[e.k].s : 1;
+      e.v = r2(sg*t.a); e.date = t.date; if(t.acc!=null) e.acc = t.acc;
+      return true;
+    });
+  }
+}
+function debtsToPeople(S){
+  S.people ||= [];
+  const tx = new Set((S.txns||[]).map(t=>t.id));
+  for(const d of (S.debts||[])){
+    const key = String(d.who||"?").trim().toLowerCase();
+    let p = S.people.find(x=>x.n.toLowerCase()===key);
+    if(!p){ p = {id:S.nextId++, n:String(d.who||"?").trim(), entries:[]}; S.people.push(p); }
+    const date = d.date||todayStr, base = {date, note:d.note||"", acc:d.acc}, mk = o => ({id:S.nextId++, ...base, ...o});
+    const link = d.txn!=null && tx.has(d.txn) ? {txn:d.txn} : {};
+    if(d.imported) p.entries.push(mk({k:"open", v:r2((d.kind==="borrowed"?-1:1)*d.a)}));
+    else if(d.kind==="lent") p.entries.push(mk({k:"lent", v:d.a, ...link}));
+    else if(d.kind==="borrowed") p.entries.push(mk({k:"borrowed", v:-d.a, ...link}));
+    else p.entries.push(mk({k:"owed", v:d.a, acc:undefined}));
+    if(d.status==="settled") p.entries.push(mk({k:d.kind==="borrowed"?"paid":"got", v:d.kind==="borrowed"?d.a:-d.a, date:todayStr, note:""}));
+    if(d.status==="written") p.entries.push(mk({k:"writeoff", v:-d.a, date:todayStr, note:""}));
+  }
+  S.debts = [];
+}
 
 /* ---------- states ---------- */
 const defSettings = () => ({cur:"Rs",dec:0,fy:1,pin:null});
 function emptyState(settings){
   return {v:3,settings:settings||defSettings(),cats:defaultCats(),accounts:[{id:1,n:"Cash",type:"cash",opening:0,ex:false}],
-    txns:[],budgets:{},goals:[],recurring:[],debts:[],nextId:10};
+    txns:[],budgets:{},goals:[],recurring:[],debts:[],people:[],nextId:10};
 }
 function sample(settings){
   const S = emptyState(settings);
@@ -862,9 +968,10 @@ function sample(settings){
   const lt = {id:id(),d:"Lent to Bilal",a:10000,c:"debt",t:"lend",acc:2,date:lendDate}; S.txns.push(lt);
   const borDate = dateIn(ymAdd(thisYM,-1),18);
   const bt = {id:id(),d:"Borrowed from Usman",a:5000,c:"debt",t:"borrow",acc:1,date:borDate}; S.txns.push(bt);
-  S.debts = [{id:id(),kind:"lent",who:"Bilal",note:"Bike repair",a:10000,acc:2,date:lendDate,status:"open",txn:lt.id},
-    {id:id(),kind:"borrowed",who:"Usman",note:"Wedding gift share",a:5000,acc:1,date:borDate,status:"open",txn:bt.id},
-    {id:id(),kind:"due",who:"Ali Studio",note:"Unpaid freelance invoice",a:40000,acc:2,date:dateIn(ymAdd(thisYM,-1),28),status:"open"}];
+  S.people = [
+    {id:id(),n:"Bilal",entries:[{id:id(),date:lendDate,k:"lent",v:10000,acc:2,note:"Bike repair",txn:lt.id}]},
+    {id:id(),n:"Usman",entries:[{id:id(),date:borDate,k:"borrowed",v:-5000,acc:1,note:"Wedding gift share",txn:bt.id}]},
+    {id:id(),n:"Ali Studio",entries:[{id:id(),date:dateIn(ymAdd(thisYM,-1),28),k:"owed",v:40000,note:"Unpaid freelance invoice"}]}];
   runRecurring(S);
   S.sample = true;
   return S;
@@ -872,8 +979,10 @@ function sample(settings){
 function migrate(S){
   if(!S.cats) S.cats = defaultCats();
   if(!S.settings) S.settings = defSettings();
-  S.recurring ||= []; S.debts ||= []; S.goals ||= []; S.budgets ||= {};
+  S.recurring ||= []; S.debts ||= []; S.people ||= []; S.goals ||= []; S.budgets ||= {};
   S.nextId = S.txns.reduce((m,t)=>Math.max(m,(t.id||0)+1), Math.max(S.nextId||1,10));
+  S.people.forEach(p=>p.entries.forEach(e=>{ S.nextId=Math.max(S.nextId,(e.id||0)+1); })); S.people.forEach(p=>{ S.nextId=Math.max(S.nextId,(p.id||0)+1); });
+  if(S.debts.length) debtsToPeople(S);
   S.v = 3; return S;
 }
 
@@ -884,10 +993,10 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
 if(!S || !Array.isArray(S.txns) || !Array.isArray(S.accounts)) S = sample(); else S = migrate(S);
 const posted = runRecurring(S);
-function save(){ histMap = null; usageCache = null; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) { toast("Couldn't save in this browser. Copy a backup from Settings."); } }
+function save(){ histMap = null; usageCache = null; syncLedger(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) { toast("Couldn't save in this browser. Copy a backup from Settings."); } }
 save();
 
-let insMode = "out", prevMain = "home", selYM = thisYM, manageAcc = false, txType = "out", debtKind = "lent", manualCat = false, pendingWO = null, txLimit = 60, showAllBudgets = false, curView = "home";
+let curPerson = null, insMode = "out", prevMain = "home", selYM = thisYM, manageAcc = false, txType = "out", debtKind = "lent", manualCat = false, pendingWO = null, txLimit = 60, showAllBudgets = false, curView = "home";
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -1003,8 +1112,7 @@ function render(){
   $("mNext").disabled = selYM >= thisYM;
   const mt = monthTx(selYM), inc = sumT(mt,"in"), exp = sumT(mt,"out"), bal = balances();
   { const inAcc = S.accounts.filter(a=>!a.ex).reduce((s,a)=>s+bal[a.id],0);
-    const open = S.debts.filter(d=>d.status==="open");
-    const owedMe = open.filter(d=>d.kind!=="borrowed").reduce((a,d)=>a+d.a,0), iOwe = open.filter(d=>d.kind==="borrowed").reduce((a,d)=>a+d.a,0);
+    const {owedMe, iOwe} = ledgerTotals();
     const net = inAcc + owedMe - iOwe;
     $("totalBig").textContent = (net>0 && !S.settings.hide ? "+" : "") + rs(net);
     $("totalBig").classList.toggle("minus", net<0);
@@ -1031,10 +1139,10 @@ function render(){
     $("accTotals").innerHTML = `<span>${S.accounts.length} accounts</span><span>Total <b>${rs(S.accounts.filter(a=>!a.ex).reduce((s,a)=>s+bal[a.id],0))}</b></span>`;
     $("accManage").innerHTML = S.accounts.map(a => {
       const used = S.txns.some(t=>t.acc==a.id||t.to==a.id) || S.recurring.some(r=>r.acc==a.id);
-      return `<div class="row debtrow" style="flex-wrap:wrap"><button type="button" class="ico picbtn${a.img?" pic":""}" data-accpic="${a.id}" style="background:${accBg(a)}" aria-label="Add or change logo for ${esc(a.n)}">${accPic(a)}</button>
+      return `<div class="row debtrow" style="flex-wrap:wrap"><button type="button" class="ico picbtn${a.img?" pic":""}" data-accbank="${a.id}" style="background:${accBg(a)}" aria-label="Change icon for ${esc(a.n)}">${accPic(a)}</button>
         <div class="mid"><div>${esc(a.n)}</div><small>${ACC_TYPE[a.type]||"Account"} · ${rs(bal[a.id])}</small></div>
         <div class="actions"><label class="check"><input type="checkbox" data-accex="${a.id}" ${a.ex?"":"checked"}>In total</label>
-        <button class="btn line sm" data-accpic="${a.id}" type="button">${a.img?"Change logo":"Add logo"}</button>${a.img?`<button class="btn ghost sm" data-accpicdel="${a.id}" type="button">Remove</button>`:""}
+        <button class="btn line sm" data-accbank="${a.id}" type="button">Change icon</button>
         <button class="del" data-delacc="${a.id}" type="button" ${used?"disabled title=\"Has transactions, so it can't be deleted\"":""} aria-label="Delete ${esc(a.n)}">×</button></div></div>`;
     }).join("") || `<div class="empty">No accounts yet. Add one below.</div>`;
   }
@@ -1049,8 +1157,8 @@ function render(){
   // upcoming
   const up = S.recurring.filter(r=>!r.paused).map(r=>({r,date:nextDue(r)})).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
   $("upcoming").innerHTML = up.map(({r,date}) => `<div class="row"><div class="ico" style="background:${col(r.c)}">${svgI("rec")}</div>
-    <div class="mid"><div>${esc(r.d)}</div><small>${dLabel(date)} · ${esc(accName(r.acc))}</small></div>
-    <div class="amt ${r.t==="in"?"in":""}">${r.t==="in"?"+":"−"}${rs(r.a)}</div></div>`).join("") || `<div class="empty">No recurring payments yet. Add rent, bills or salary from the menu.</div>`;
+    <div class="mid"><div>${esc(r.d)}</div><small>${dLabel(date)} · ${esc(accName(r.acc))}${r.t==="in"?" · income":""}</small></div>
+    <div class="amt ${r.t==="in"?"in":""}">${r.t==="in"?"+":"−"}${rs(r.a)}</div></div>`).join("") || `<div class="empty">Nothing scheduled. Add rent, bills or salary from the menu.</div>`;
 
   // lists
   const sorted = [...mt].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
@@ -1072,31 +1180,45 @@ function render(){
   if(curView==="prefs" || curView==="cats") renderSettings();
 }
 
+const avatar = (p,b) => `<div class="ico" style="background:var(${b<-0.004?"--c5":"--c2"})">${esc(p.n[0]||"?")}</div>`;
 function renderDebts(){
-  const open = S.debts.filter(d=>d.status==="open");
-  const owedToMe = open.filter(d=>d.kind!=="borrowed").reduce((a,d)=>a+d.a,0);
-  const iOwe = open.filter(d=>d.kind==="borrowed").reduce((a,d)=>a+d.a,0);
-  const tot = `<span>Others owe you <b>${rs(owedToMe)}</b></span><span>You owe <b>${rs(iOwe)}</b></span>`;
+  const {owedMe, iOwe} = ledgerTotals();
+  const tot = `<span>Others owe you <b>${rs(owedMe)}</b></span><span>You owe <b>${rs(iOwe)}</b></span>`;
   $("debtTotals").innerHTML = tot; $("homeDebtTotals").innerHTML = tot;
-  const kindLbl = {lent:"Owes you",borrowed:"You owe",due:"Owed to you"};
-  const big = [...open].sort((a,b)=>b.a-a.a).slice(0,5);
-  $("homeDebts").innerHTML = big.map(d=>`<div class="row"><div class="ico" style="background:var(${d.kind==="borrowed"?"--c5":"--c2"})">${esc(d.who[0]||"?")}</div>
-    <div class="mid"><div>${esc(d.who)}</div><small>${kindLbl[d.kind]}</small></div><div class="amt ${d.kind==="borrowed"?"neg":"in"}">${rs(d.a)}</div></div>`).join("")
+  const ppl = S.people.filter(p=>p.entries.length).map(p=>({p,b:pBal(p)})).sort((x,y)=>(Math.abs(y.b)>0.004)-(Math.abs(x.b)>0.004)||Math.abs(y.b)-Math.abs(x.b)||x.p.n.localeCompare(y.p.n));
+  const lbl = b => b>0.004 ? "Owes you" : b<-0.004 ? "You owe" : "Settled";
+  $("homeDebts").innerHTML = ppl.filter(x=>Math.abs(x.b)>0.004).slice(0,5).map(({p,b})=>`<button class="row tap" type="button" data-person="${p.id}">${avatar(p,b)}
+    <div class="mid"><div>${esc(p.n)}</div><small>${lbl(b)}</small></div><div class="amt ${b<0?"neg":"in"}">${rs(Math.abs(b))}</div></button>`).join("")
     || `<div class="empty">Nobody owes you and you owe nobody.</div>`;
-  const stLbl = {settled:["ok","Settled"],written:["bad","Written off"]};
-  const ds = [...S.debts].sort((a,b)=>(a.status==="open"?0:1)-(b.status==="open"?0:1)||b.a-a.a);
-  $("debtList").innerHTML = ds.map(d => {
-    let act = "";
-    if(d.status==="open"){
-      if(d.kind==="lent") act = `<button class="btn sm" data-debtdone="${d.id}" type="button">Received</button>
-        <button class="btn ${pendingWO===d.id?"danger":"line"} sm" data-debtwo="${d.id}" type="button">${pendingWO===d.id?"Confirm write-off":"Write off"}</button>`;
-      else if(d.kind==="borrowed") act = `<button class="btn sm" data-debtdone="${d.id}" type="button">Paid back</button>`;
-      else act = `<button class="btn sm" data-debtdone="${d.id}" type="button">Received</button>`;
-    } else act = `<span class="pill ${stLbl[d.status][0]}">${stLbl[d.status][1]}</span>`;
-    return `<div class="row debtrow" style="flex-wrap:wrap"><div class="ico" style="background:var(${d.kind==="borrowed"?"--c5":"--c2"})">${esc(d.who[0]||"?")}</div>
-      <div class="mid"><div>${esc(d.who)} · ${rs(d.a)}</div><small>${kindLbl[d.kind]}${d.note?" · "+esc(d.note):""}${d.date?" · since "+dLabel(d.date):""}</small></div>
-      <div class="actions">${act}<button class="del" data-debtdel="${d.id}" type="button" aria-label="Delete record for ${esc(d.who)}">×</button></div></div>`;
-  }).join("") || `<div class="empty">Nothing recorded. Track money you've lent, borrowed or are waiting to be paid.</div>`;
+  $("pplNames").innerHTML = S.people.map(p=>`<option value="${esc(p.n)}">`).join("");
+  const cp = curPerson!=null ? S.people.find(p=>p.id==curPerson) : null;
+  if(curPerson!=null && !cp) curPerson = null;
+  $("pplList").hidden = !!cp; $("pplDetail").hidden = !cp;
+  $("pplTitle").textContent = cp ? cp.n : "Lent & owed";
+  $("dWho").readOnly = !!cp; if(cp) $("dWho").value = cp.n;
+  $("debtSum").textContent = cp ? "+ Add an entry for "+cp.n : "+ Add an entry";
+  if(!cp){
+    $("debtList").innerHTML = ppl.map(({p,b})=>`<button class="row tap" type="button" data-person="${p.id}">${avatar(p,b)}
+      <div class="mid"><div>${esc(p.n)}</div><small>${lbl(b)} · ${p.entries.length} ${p.entries.length===1?"entry":"entries"}</small></div>
+      <div class="amt ${b<-0.004?"neg":b>0.004?"in":"neutral"}">${Math.abs(b)>0.004?rs(Math.abs(b)):"—"}</div></button>`).join("")
+      || `<div class="empty">No one yet. Add what you've lent, borrowed or are waiting to receive. Every person gets their own running balance.</div>`;
+    return;
+  }
+  const b = pBal(cp), es = [...cp.entries].sort((x,y)=>x.date.localeCompare(y.date)||x.id-y.id);
+  let run = 0; const withRun = es.map(e=>({e, run:(run=r2(run+e.v))}));
+  const btn = (k,txt,amt,cls="line") => `<button class="btn ${cls} sm" type="button" data-pplfill="${k}" data-amt="${amt||""}">${txt}</button>`;
+  const acts = b>0.004 ? btn("got","They paid me…",b,"")+btn("lent","Lend more")+`<button class="btn ${pendingWO===cp.id?"danger":"line"} sm" type="button" data-pplwo="${cp.id}">${pendingWO===cp.id?"Tap again to write off "+rs(b):"Write off remaining"}</button>`
+    : b<-0.004 ? btn("paid","I paid back…",-b,"")+btn("borrowed","Borrow more")
+    : btn("lent","Lend")+btn("borrowed","Borrow");
+  $("pplDetail").innerHTML = `<div class="pbal"><div class="sub">${b>0.004?"Owes you":b<-0.004?"You owe":"All settled"}</div><div class="big ${b<-0.004?"neg":""}">${rs(Math.abs(b))}</div></div>
+    <div class="actions pacts">${acts}</div>
+    <p class="note">Tap an action to fill the form below. Change the amount to record a part payment.</p>
+    <div class="sub" style="margin:10px 0 2px;font-weight:700">History</div>
+    ${withRun.reverse().map(({e,run})=>`<div class="row"><div class="ico" style="background:var(${e.v<0?"--c5":"--c2"})">${e.v<0?"−":"+"}</div>
+      <div class="mid"><div>${KIND_LBL[e.k]||e.k}${e.note?" · "+esc(e.note):""}</div><small>${dLabel(e.date)}${e.acc!=null&&acc(e.acc)?" · "+esc(accName(e.acc)):""} · balance ${rs(Math.abs(run))}${run<-0.004?" owed by you":run>0.004?" owed to you":""}</small></div>
+      <div class="amt ${e.v<0?"neg":"in"}">${e.v<0?"−":"+"}${rs(Math.abs(e.v))}</div>
+      <button class="del" data-pplentdel="${e.id}" type="button" aria-label="Delete this entry">×</button></div>`).join("")}
+    <div style="margin-top:12px"><button class="btn ${pendingWO==="rm"+cp.id?"danger":"line"} sm" type="button" data-pplrm="${cp.id}">${pendingWO==="rm"+cp.id?"Tap again to delete "+esc(cp.n):"Delete this person"}</button></div>`;
 }
 
 function renderPlan(sb){
@@ -1117,9 +1239,10 @@ function renderPlan(sb){
       <label style="display:flex;align-items:center;gap:6px;font-weight:500">Limit <input type="number" min="0" step="500" value="${lim}" data-budget="${k}" aria-label="${esc(cat(k).n)} limit" style="width:110px;padding:4px 8px;font-size:14px"></label></div></div>`;
   }).join("") || `<div class="empty">No spending yet to budget for.</div>`;
 
-  $("recList").innerHTML = S.recurring.map(r => `<div class="row" style="flex-wrap:wrap"><div class="ico" style="background:${col(r.c)}">${svgI("rec")}</div>
-    <div class="mid"><div>${esc(r.d)}</div><small>${rs(r.a)} · every ${ordinal(r.day)} · ${esc(accName(r.acc))}${r.paused?"":" · next "+dLabel(nextDue(r))}</small></div>
+  $("recList").innerHTML = S.recurring.map(r => `<div class="row debtrow" style="flex-wrap:wrap"><div class="ico" style="background:${col(r.c)}">${svgI("rec")}</div>
+    <div class="mid"><div>${esc(r.d)} · <span class="${r.t==="in"?"okc":""}">${r.t==="in"?"+":"−"}${rs(r.a)}</span></div><small>${r.t==="in"?"Income":"Expense"} · ${recLbl(r)} · ${esc(accName(r.acc))}${r.paused?"":" · next "+dLabel(nextDue(r))}</small></div>
     <div class="actions">${r.paused?`<span class="pill mute">Paused</span>`:""}
+    <button class="btn line sm" data-recedit="${r.id}" type="button">Edit</button>
     <button class="btn line sm" data-recpause="${r.id}" type="button">${r.paused?"Resume":"Pause"}</button>
     <button class="del" data-recdel="${r.id}" type="button" aria-label="Delete ${esc(r.d)}">×</button></div></div>`).join("")
     || `<div class="empty">None yet. Add rent, bills, subscriptions or salary so they're logged for you.</div>`;
@@ -1279,12 +1402,17 @@ function fillRecCat(){
 function setDebtKind(k){
   debtKind = k;
   document.querySelectorAll("[data-kind]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.kind===k));
-  $("dAccLbl").firstChild.textContent = k==="lent" ? "From account" : k==="borrowed" ? "Into account" : "Will be paid into";
-  $("dHelp").textContent = k==="lent" ? "The amount leaves your account now and comes back when you mark it received. If it never comes back, write it off and it's counted as an expense."
-    : k==="borrowed" ? "The amount is added to your account now and taken out again when you mark it paid back."
-    : "For money you've earned but not received yet, like unpaid salary or an invoice. It's added as income when you mark it received.";
+  $("dAccLbl").firstChild.textContent = {lent:"From account",borrowed:"Into account",got:"Paid into account",paid:"Paid from account"}[k]||"";
+  $("dAccLbl").hidden = k==="owed"; $("dIncLbl").hidden = k!=="got";
+  const w = $("dWho").value.trim()||"them";
+  $("dHelp").textContent = {
+    lent:`Money leaves your account now and is added to ${w}'s balance. Add more later and it all sums up in one place.`,
+    borrowed:`Money is added to your account now and counted as what you owe ${w}.`,
+    got:`Enter the full amount, or just part of it. It goes into your account, comes off ${w}'s balance and shows in Recent.`,
+    paid:`Enter the full amount, or just part of it. It leaves your account and comes off what you owe ${w}.`,
+    owed:`For money you're due but haven't received (unpaid salary, an invoice). No account changes until they pay you.`}[k];
 }
-$("fDate").value = todayStr;
+$("fDate").value = todayStr; $("dDate").value = todayStr;
 $("gDate").value = ymAdd(thisYM,6);
 fillSelects(); setDebtKind("lent");
 
@@ -1294,7 +1422,6 @@ document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>setDebtKind(b.
 $("fDesc").addEventListener("input",autoCat);
 $("fCat").addEventListener("change",()=>{ manualCat=true; $("catHint").textContent=""; });
 $("rDesc").addEventListener("input",fillRecCat);
-$("rType").addEventListener("change",fillRecCat);
 ["filterCat","filterAcc"].forEach(id=>$(id).addEventListener("change",()=>{ txLimit=60; render(); }));
 $("search").addEventListener("input",()=>{ txLimit=60; render(); });
 $("moreTx").onclick = () => { txLimit += 100; render(); };
@@ -1327,24 +1454,42 @@ $("addForm").addEventListener("submit", e => {
 $("accForm").addEventListener("submit", e => {
   e.preventDefault();
   const type = $("aType").value;
-  S.accounts.push({id:Math.max(0,...S.accounts.map(a=>a.id))+1, n:$("aName").value.trim(), type, opening:Number($("aOpen").value)||0, ex:type==="savings"||type==="invest"});
+  const na = {id:Math.max(0,...S.accounts.map(a=>a.id))+1, n:$("aName").value.trim(), type, opening:Number($("aOpen").value)||0, ex:type==="savings"||type==="invest"};
+  if(pendingBank) na.bank = pendingBank; S.accounts.push(na); pendingBank = null; $("aBankNote").textContent = "";
   save(); e.target.reset(); $("aOpen").value=0; fillSelects(); render(); toast("Account added");
 });
+let recEditId = null;
+function setRType(t){ $("rType").value = t; document.querySelectorAll("[data-rtype]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.rtype===t)); fillRecCat(); }
+function recFreqUI(){ const f=$("rFreq").value; $("rDayLbl").hidden = f==="weekly"; $("rWdLbl").hidden = f!=="weekly"; $("rMoLbl").hidden = f!=="yearly"; $("rDayLbl").firstChild.textContent = f==="yearly" ? "Day" : "Day of month"; }
+function recReset(){ recEditId=null; $("recForm").reset(); $("rDay").value=now.getDate(); $("rWd").value=now.getDay(); $("rMo").value=now.getMonth()+1; setRType("out"); recFreqUI(); $("recSave").textContent="Add"; $("recCancel").hidden=true; $("recSum").textContent="+ Add recurring payment or income"; }
+document.querySelectorAll("[data-rtype]").forEach(b=>b.onclick=()=>setRType(b.dataset.rtype));
+$("rFreq").addEventListener("change",recFreqUI);
+$("recCancel").onclick = () => recReset();
+recReset(); $("rAcc").value=mainAcc();
 $("recForm").addEventListener("submit", e => {
   e.preventDefault();
-  const day = Math.min(31,Math.max(1,Number($("rDay").value)||1));
-  S.recurring.push({id:S.nextId++, d:$("rDesc").value.trim(), a:Number($("rAmt").value), c:$("rCat").value, t:$("rType").value, acc:Number($("rAcc").value), day, start:thisYM, last: day < now.getDate() ? thisYM : null});
-  const n = runRecurring(S); save(); e.target.reset(); $("rDay").value=1; fillRecCat(); render();
-  toast(n ? "Recurring payment added and logged for today" : "Recurring payment added");
+  const f = $("rFreq").value, day = Math.min(31,Math.max(1,Number($("rDay").value)||1));
+  const fields = {d:$("rDesc").value.trim(), a:Number($("rAmt").value), c:$("rCat").value, t:$("rType").value, acc:Number($("rAcc").value), freq:f, day, wd:Number($("rWd").value), mo:Number($("rMo").value)};
+  const old = recEditId!=null ? S.recurring.find(r=>r.id===recEditId) : null;
+  if(old && (old.freq||"monthly")===f){ Object.assign(old,fields); }
+  else {
+    const track = f==="monthly" ? {start:thisYM, last: day < now.getDate() ? thisYM : null} : {startDate:todayStr};
+    if(old){ Object.assign(old,fields); delete old.last; delete old.start; delete old.lastDate; delete old.startDate; Object.assign(old,track); }
+    else S.recurring.push({id:S.nextId++, ...fields, ...track});
+  }
+  const n = runRecurring(S); save(); const was = !!old; recReset(); fillRecCat(); render();
+  toast(was ? "Changes saved" : n ? "Added and logged for today" : "Added");
 });
 $("debtForm").addEventListener("submit", e => {
   e.preventDefault();
-  const a = Number($("dAmt").value), who = $("dWho").value.trim(), accId = Number($("dAcc").value);
-  const d = {id:S.nextId++, kind:debtKind, who, note:$("dNote").value.trim(), a, acc:accId, date:todayStr, status:"open"};
-  if(debtKind==="lent"){ const t={id:S.nextId++,d:`Lent to ${who}`,a,c:"debt",t:"lend",acc:accId,date:todayStr}; S.txns.push(t); d.txn=t.id; }
-  if(debtKind==="borrowed"){ const t={id:S.nextId++,d:`Borrowed from ${who}`,a,c:"debt",t:"borrow",acc:accId,date:todayStr}; S.txns.push(t); d.txn=t.id; }
-  S.debts.push(d); save(); $("dWho").value=""; $("dAmt").value=""; $("dNote").value=""; render(); toast("Record saved");
+  const a = r2(Number($("dAmt").value)), who = $("dWho").value.trim();
+  if(!who || !(a>0)) return;
+  const p = addEntry({who, k:debtKind, a, acc:Number($("dAcc").value)||mainAcc(), date:$("dDate").value||todayStr, note:$("dNote").value.trim(), asIncome:debtKind==="got" && $("dInc").checked});
+  save(); $("dAmt").value=""; $("dNote").value=""; $("dInc").checked=false; $("dDate").value=todayStr; if(curPerson==null) $("dWho").value="";
+  render();
+  const b = pBal(p); toast(`${p.n}: ${b>0.004?"owes you "+rs(b):b<-0.004?"you owe "+rs(-b):"all settled"}`);
 });
+$("dWho").addEventListener("input", () => setDebtKind(debtKind));
 $("goalForm").addEventListener("submit", e => {
   e.preventDefault();
   S.goals.push({id:S.nextId++, n:$("gName").value.trim(), target:Number($("gTarget").value), saved:Number($("gSaved").value)||0, by:$("gDate").value});
@@ -1368,35 +1513,48 @@ document.addEventListener("click", e => {
   if(ds.edit){ openSheet(Number(ds.edit)); }
   else if(ds.chipfor){ const sel=$(ds.chipfor); sel.value = ds.val; sel.dispatchEvent(new Event("change",{bubbles:true})); refreshChips(); }
   else if(ds.chipmore){ catMore = !catMore; refreshChips(); }
-  else if(ds.quick){ if(ds.quick==="debt"){ show("people"); const dt=$("debtForm").closest("details"); dt.open=true; setDebtKind("lent"); setTimeout(()=>dt.scrollIntoView({behavior:"smooth",block:"start"}),50); } else openSheet(null, ds.quick); }
+  else if(ds.quick){ if(ds.quick==="debt"){ curPerson=null; show("people"); renderDebts(); const dt=$("debtForm").closest("details"); dt.open=true; setDebtKind("lent"); setTimeout(()=>dt.scrollIntoView({behavior:"smooth",block:"start"}),50); } else openSheet(null, ds.quick); }
   else if(ds.accfilter){ $("filterAcc").value = ds.accfilter; $("filterCat").value = "all"; txLimit = 60; show("txns"); }
   else if(ds.addgoal){ const v=Number($("add-"+ds.addgoal).value); if(v>0){ const g=S.goals.find(g=>g.id==ds.addgoal); g.saved+=v; save(); render(); toast(`${rs(v)} added to ${g.n}`); } }
   else if(ds.delgoal){ const gi = S.goals.findIndex(g=>g.id==ds.delgoal), gg = S.goals[gi]; S.goals.splice(gi,1); save(); render(); toast("Goal removed", () => { S.goals.splice(gi,0,gg); save(); render(); }); }
   else if(ds.go){ show(ds.go); if(ds.autopick) setTimeout(pickImport, 150); }
-  else if(el.hasAttribute("data-back")){ show(prevMain); }
+  else if(el.hasAttribute("data-back")){ if(curView==="people" && curPerson!=null){ curPerson=null; pendingWO=null; renderDebts(); window.scrollTo(0,0); } else show(prevMain); }
   else if(ds.ins){ insMode = ds.ins; render(); }
   else if(ds.bdcat){ if(insMode){ $("filterCat").value = ds.bdcat; $("filterAcc").value = "all"; txLimit = 60; show("txns"); } }
   else if(ds.delacc){ S.accounts = S.accounts.filter(a=>a.id!=ds.delacc); save(); fillSelects(); render(); toast("Account deleted"); }
+  else if(ds.accbank){ openBank(ds.accbank==="new"?"new":Number(ds.accbank)); }
+  else if(ds.bankpick){ const b = BANKS.find(b=>b[0]===ds.bankpick);
+    if(bankFor==="new"){ pendingBank = b[0]; if(!$("aName").value.trim() || $("aName").value===lastPreset) $("aName").value = lastPreset = b[1]; $("aType").value = b[5]==="wallet"?"wallet":b[5]==="invest"?"invest":"bank"; $("aBankNote").textContent = "Icon: "+b[1]; }
+    else { const a = acc(bankFor); a.bank = b[0]; delete a.img; save(); fillSelects(); render(); toast(`${a.n}: ${b[1]} icon`); }
+    closeBank(); }
+  else if(el.hasAttribute("data-bankupload")){ closeBank(); pickAccPic(bankFor); }
+  else if(el.hasAttribute("data-bankclear")){ if(bankFor==="new"){ pendingBank=null; $("aBankNote").textContent=""; } else { const a=acc(bankFor); a.bank="none"; delete a.img; save(); fillSelects(); render(); toast("Plain icon set"); } closeBank(); }
   else if(ds.accpic){ pickAccPic(ds.accpic); }
   else if(ds.accpicdel){ delete acc(ds.accpicdel).img; save(); fillSelects(); render(); toast("Logo removed"); }
   else if(ds.clearbudgets){ if(!el.dataset.armed){ el.dataset.armed="1"; el.textContent="Tap again to clear all budgets"; setTimeout(()=>{ if(el.isConnected){ delete el.dataset.armed; el.textContent="Clear all budgets"; } },5000); return; } S.budgets={}; save(); render(); delete el.dataset.armed; el.textContent="Clear all budgets"; toast("All budgets cleared"); }
   else if(ds.delcat){ delete S.cats[ds.delcat]; delete S.budgets[ds.delcat]; save(); fillSelects(); render(); toast("Category deleted"); }
   else if(ds.recpause){ const r=S.recurring.find(r=>r.id==ds.recpause); r.paused=!r.paused;
-    if(!r.paused){ const lastDue = dateIn(thisYM,r.day) <= todayStr ? thisYM : ymAdd(thisYM,-1); if(!r.last || r.last<lastDue) r.last = lastDue; }
+    if(!r.paused){ if(isMonthly(r)){ const lastDue = dateIn(thisYM,r.day) <= todayStr ? thisYM : ymAdd(thisYM,-1); if(!r.last || r.last<lastDue) r.last = lastDue; } else r.lastDate = todayStr; }
     save(); render(); toast(r.paused?"Paused":"Resumed"); }
-  else if(ds.recdel){ S.recurring = S.recurring.filter(r=>r.id!=ds.recdel); save(); render(); toast("Recurring payment deleted"); }
-  else if(ds.debtdone){ const d=S.debts.find(d=>d.id==ds.debtdone); const accId = acc(d.acc) ? d.acc : mainAcc();
-    if(d.kind==="lent") S.txns.push({id:S.nextId++,d:`${d.who} paid back`,a:d.a,c:"debt",t:"repay",acc:accId,date:todayStr});
-    if(d.kind==="borrowed") S.txns.push({id:S.nextId++,d:`Paid back ${d.who}`,a:d.a,c:"debt",t:"payback",acc:accId,date:todayStr});
-    if(d.kind==="due") S.txns.push({id:S.nextId++,d:`${d.note||"Payment"} — ${d.who}`,a:d.a,c:incCats()[0]||"income",t:"in",acc:accId,date:todayStr});
-    d.status="settled"; save(); render(); toast("Marked as settled"); }
-  else if(ds.debtwo){ const id=Number(ds.debtwo);
-    if(pendingWO!==id){ pendingWO=id; render(); return; }
-    const d=S.debts.find(d=>d.id===id); const t=S.txns.find(t=>t.id==d.txn);
-    if(t){ t.t="out"; t.c="baddebt"; t.d=`Bad debt — ${d.who}`; }
-    else S.txns.push({id:S.nextId++,d:`Bad debt — ${d.who}`,a:d.a,c:"baddebt",t:"out",acc:d.acc,date:todayStr,noBal:true});
-    d.status="written"; pendingWO=null; save(); render(); toast("Written off as bad debt"); }
-  else if(ds.debtdel){ S.debts = S.debts.filter(d=>d.id!=ds.debtdel); save(); render(); toast("Record removed"); }
+  else if(ds.recedit){ const r=S.recurring.find(r=>r.id==ds.recedit); recEditId=r.id; const dt=$("recForm").closest("details"); dt.open=true;
+    $("rDesc").value=r.d; $("rAmt").value=r.a; setRType(r.t); $("rCat").value=r.c; $("rAcc").value=r.acc; $("rFreq").value=r.freq||"monthly"; $("rDay").value=r.day; $("rWd").value=r.wd??now.getDay(); $("rMo").value=r.mo??now.getMonth()+1; recFreqUI();
+    $("recSave").textContent="Save changes"; $("recCancel").hidden=false; $("recSum").textContent="Editing "+r.d; setTimeout(()=>dt.scrollIntoView({behavior:"smooth",block:"center"}),50); }
+  else if(ds.recdel){ S.recurring = S.recurring.filter(r=>r.id!=ds.recdel); save(); render(); toast("Deleted"); }
+  else if(ds.person){ curPerson = Number(ds.person); pendingWO = null; show("people"); renderDebts(); window.scrollTo(0,0); }
+  else if(ds.pplfill){ pendingWO = null; setDebtKind(ds.pplfill); $("dAmt").value = ds.amt||""; const dt=$("debtForm").closest("details"); dt.open=true; setTimeout(()=>{ dt.scrollIntoView({behavior:"smooth",block:"center"}); $("dAmt").focus(); },50); }
+  else if(ds.pplwo){ const p=S.people.find(p=>p.id==ds.pplwo), b=pBal(p);
+    if(pendingWO!==p.id){ pendingWO=p.id; renderDebts(); return; }
+    const last = [...p.entries].reverse().find(e=>e.acc!=null&&acc(e.acc)); addEntry({who:p.n,k:"writeoff",a:b,acc:last?last.acc:mainAcc(),date:todayStr,note:"Written off"});
+    pendingWO=null; save(); render(); toast("Written off as bad debt"); }
+  else if(ds.pplentdel){ const eid=Number(ds.pplentdel), p=S.people.find(p=>p.entries.some(e=>e.id===eid)), e=p.entries.find(e=>e.id===eid), t=e.txn!=null?S.txns.find(t=>t.id===e.txn):null;
+    p.entries = p.entries.filter(x=>x!==e); if(t) S.txns = S.txns.filter(x=>x!==t); save(); render();
+    toast("Entry deleted", () => { p.entries.push(e); if(t) S.txns.push(t); save(); render(); }); }
+  else if(ds.pplrm){ const p=S.people.find(p=>p.id==ds.pplrm);
+    if(pendingWO!=="rm"+p.id){ pendingWO="rm"+p.id; renderDebts(); return; }
+    const ids = new Set(p.entries.map(e=>e.txn).filter(x=>x!=null)), gone = S.txns.filter(t=>ids.has(t.id)||t.p===p.id), pi = S.people.indexOf(p);
+    S.txns = S.txns.filter(t=>!gone.includes(t)); S.people.splice(pi,1); curPerson=null; pendingWO=null; save(); render();
+    toast(`${p.n} deleted`, () => { S.txns.push(...gone); S.people.splice(pi,0,p); save(); render(); }); }
+  else if(ds.pplback){ curPerson=null; pendingWO=null; renderDebts(); window.scrollTo(0,0); }
 });
 document.addEventListener("change", e => {
   const t = e.target;
@@ -1420,7 +1578,9 @@ $("scrim").onclick = closeSheet;
 document.addEventListener("keydown", e => { if(e.key==="Escape" && !$("sheet").hidden) closeSheet(); });
 $("sheetDelete").onclick = () => {
   if(!delArmed){ delArmed = true; $("sheetDelete").textContent = "Tap again to delete"; return; }
-  const gone = S.txns.find(t=>t.id==editId); S.txns = S.txns.filter(t=>t.id!=editId); save(); closeSheet(); render(); toast("Transaction deleted", () => { S.txns.push(gone); save(); render(); });
+  const gone = S.txns.find(t=>t.id==editId), links = []; S.people.forEach(p=>p.entries.forEach(e=>{ if(e.txn==editId) links.push([p,e]); }));
+  S.txns = S.txns.filter(t=>t.id!=editId); save(); closeSheet(); render();
+  toast("Transaction deleted", () => { S.txns.push(gone); links.forEach(([p,e])=>{ if(!p.entries.includes(e)) p.entries.push(e); }); save(); render(); });
 };
 // swipe the sheet down to close
 let sy0 = null;
@@ -1541,8 +1701,8 @@ function hkImport(sheets){
         i++; lastSeen[n.acc.toLowerCase()] = n.date;
         const from = r.amt<0 ? r : n, to = r.amt<0 ? n : r, fa = R(from.acc), ta = R(to.acc), amt = Math.abs(r.amt), d = r.d || n.d;
         if(fa && ta) N.txns.push({id:N.nextId++, d:d||`${fa.n} to ${ta.n}`, a:amt, c:"xfer", t:"xfer", acc:fa.id, to:ta.id, date:r.date});
-        else if(fa) N.txns.push({id:N.nextId++, d:d||`To ${to.acc}`, a:amt, c:REAL_RE.test(to.acc)?"xfer":"debt", t:REAL_RE.test(to.acc)?"adjout":"lend", acc:fa.id, date:r.date});
-        else if(ta) N.txns.push({id:N.nextId++, d:d||`From ${from.acc}`, a:amt, c:REAL_RE.test(from.acc)?"xfer":"debt", t:REAL_RE.test(from.acc)?"adjin":"borrow", acc:ta.id, date:r.date});
+        else if(fa){ const tx = {id:N.nextId++, d:d||`To ${to.acc}`, a:amt, c:REAL_RE.test(to.acc)?"xfer":"debt", t:REAL_RE.test(to.acc)?"adjout":"lend", acc:fa.id, date:r.date}; if(tx.t==="lend") tx.pn = to.acc.trim(); N.txns.push(tx); }
+        else if(ta){ const tx = {id:N.nextId++, d:d||`From ${from.acc}`, a:amt, c:REAL_RE.test(from.acc)?"xfer":"debt", t:REAL_RE.test(from.acc)?"adjin":"borrow", acc:ta.id, date:r.date}; if(tx.t==="borrow") tx.pn = from.acc.trim(); N.txns.push(tx); }
         continue;
       }
       if(a) N.txns.push({id:N.nextId++, d:r.d||"Balance adjustment", a:Math.abs(r.amt), c:"xfer", t:r.amt<0?"adjout":"adjin", acc:a.id, date:r.date});
@@ -1552,12 +1712,28 @@ function hkImport(sheets){
   const b = {}; N.accounts.forEach(a=>b[a.id]=0);
   N.txns.forEach(t=>{ if(t.acc!=null && b[t.acc]!==undefined) b[t.acc] += t.t==="xfer" ? -t.a : (SIGN[t.t]||0)*t.a; if(t.t==="xfer" && b[t.to]!==undefined) b[t.to] += t.a; });
   N.accounts.forEach(a=>{ a.opening = Math.round((a.close - b[a.id])*100)/100; delete a.close; });
-  // people → lent & owed
-  const main = (N.accounts.find(a=>a.type==="bank")||N.accounts[0]||{}).id;
-  people.filter(p=>Math.abs(p.close)>=1).forEach(p=>N.debts.push({id:N.nextId++, kind:p.close>0?"lent":"borrowed", who:p.n, note:"From Hysab Kytab", a:Math.abs(p.close), acc:main, date:lastSeen[p.n.toLowerCase()]||todayStr, status:"open", imported:true}));
+  // people → one ledger each, rebuilt from their transfers, closing on the exported balance
+  N.people = [];
+  const byP = {}; N.txns.forEach(t=>{ if(t.pn){ (byP[t.pn.toLowerCase()] ||= []).push(t); } });
+  const closeOf = {}; people.forEach(p=>closeOf[p.n.toLowerCase()] = {n:p.n, close:p.close});
+  const names = new Set(Object.keys(closeOf).filter(k=>byP[k] || Math.abs(closeOf[k].close)>=1));
+  N.txns.forEach(t=>{ if(t.pn && !closeOf[t.pn.toLowerCase()]) delete t.pn; });
+  names.forEach(key=>{
+    const info = closeOf[key], ts = (byP[key]||[]).sort((x,y)=>x.date.localeCompare(y.date)||x.id-y.id);
+    const nm = info ? info.n : ts[0].pn, P = {id:N.nextId++, n:nm, entries:[]}; let run = 0;
+    ts.forEach(t=>{
+      const v = t.t==="lend" ? t.a : -t.a, k = v>0 ? (run<-0.004?"paid":"lent") : (run>0.004?"got":"borrowed");
+      if(k==="paid") t.t="payback"; else if(k==="got") t.t="repay";
+      t.p = P.id; delete t.pn;
+      P.entries.push({id:N.nextId++, date:t.date, k, v:r2(v), acc:t.acc, note:t.d && !/^(To|From) /.test(t.d) ? t.d : "", txn:t.id}); run = r2(run+v);
+    });
+    const target = info ? r2(info.close) : run, gap = r2(target-run);
+    if(Math.abs(gap)>=0.01) P.entries.push({id:N.nextId++, date:lastSeen[key]||todayStr, k:"open", v:gap, note:"Balance from Hysab Kytab"});
+    if(P.entries.length) N.people.push(P);
+  });
   if(!N.accounts.length) N.accounts.push({id:1,n:"Cash",type:"cash",opening:0,ex:false});
   const dates = N.txns.map(t=>t.date).sort();
-  return {state:N, info:{acc:N.accounts.length, people:N.debts.length, tx:N.txns.length, cats:Object.keys(N.cats).filter(k=>!N.cats[k].sys).length, from:dates[0], to:dates[dates.length-1]}};
+  return {state:N, info:{acc:N.accounts.length, people:N.people.filter(p=>Math.abs(pBal(p))>=1).length, tx:N.txns.length, cats:Object.keys(N.cats).filter(k=>!N.cats[k].sys).length, from:dates[0], to:dates[dates.length-1]}};
 }
 let pendingImport = null;
 const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -1566,7 +1742,7 @@ function setGreeting(){ const d=new Date(), h=d.getHours();
   const [w,sub] = h>=4&&h<12 ? ["Subah bakhair","Good morning"] : h>=12&&h<16 ? ["Dopahar bakhair","Good afternoon"] : h>=16&&h<20 ? ["Shaam bakhair","Good evening"] : ["Shab bakhair","Good night"];
   $("greetHi").textContent = w; $("greetDate").textContent = sub+" · "+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
 setInterval(setGreeting, 60000);
-const APP_VERSION = "1.5";
+const APP_VERSION = "1.6";
 $("appVer").textContent = APP_VERSION;
 const verNum = v => String(v).replace(/^v/,"").split(".").map(n=>parseInt(n)||0);
 const newer = (a,b) => { const x=verNum(a), y=verNum(b); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
@@ -1585,7 +1761,15 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) check
 let picFor = null;
 function imgToLogo(src){ return new Promise((ok,bad)=>{ const im=new Image(); im.onload=()=>{ const n=128, c=document.createElement("canvas"); c.width=c.height=n; const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,n,n);
   const k=Math.min((n-12)/im.width,(n-12)/im.height); const w=im.width*k, h=im.height*k; x.drawImage(im,(n-w)/2,(n-h)/2,w,h); ok(c.toDataURL("image/png")); }; im.onerror=()=>bad(new Error("That image couldn't be read")); im.src=src; }); }
-async function setAccLogo(src){ try{ const a=acc(picFor); if(!a) return; a.img = await imgToLogo(src); save(); fillSelects(); render(); toast(`Logo set for ${a.n}`); } catch(e){ toast(e.message); } }
+let bankFor = null, pendingBank = null, lastPreset = "";
+function bankGrid(){
+  const q = $("bankQ").value.trim().toLowerCase();
+  $("bankGrid").innerHTML = BANKS.filter(b=>!q || b[1].toLowerCase().includes(q) || b[2].toLowerCase().includes(q)).map(b=>`<button type="button" data-bankpick="${b[0]}"><span class="ico" style="background:${b[3]};color:${b[4]}">${monoHtml(b)}</span>${esc(b[1])}</button>`).join("") || `<div class="empty" style="grid-column:1/-1">No match. Upload your own logo below.</div>`;
+}
+function openBank(id){ bankFor = id; $("bankQ").value=""; bankGrid(); $("bankUp").hidden = id==="new"; $("bankScrim").hidden = false; $("bankSheet").hidden = false; document.body.style.overflow="hidden"; }
+function closeBank(){ $("bankScrim").hidden = true; $("bankSheet").hidden = true; document.body.style.overflow=""; }
+$("bankClose").onclick = closeBank; $("bankScrim").onclick = closeBank; $("bankQ").addEventListener("input", bankGrid);
+async function setAccLogo(src){ try{ const a=acc(picFor); if(!a) return; a.img = await imgToLogo(src); delete a.bank; save(); fillSelects(); render(); toast(`Logo set for ${a.n}`); } catch(e){ toast(e.message); } }
 async function pickAccPic(id){ picFor=id;
   if(isNative()){ try{ const FP = window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin("FilePicker") : window.Capacitor.Plugins.FilePicker;
       const res = await FP.pickImages({limit:1, readData:true}); const f = res && res.files && res.files[0]; if(!f||!f.data) return;
@@ -1636,7 +1820,7 @@ async function importBuffer(buf, name){
     const bal = (()=>{ const keep=S; S=res.state; const b=balances(); S=keep; return b; })();
     $("hkHint").textContent = `Found ${res.info.tx.toLocaleString()} transactions from ${dLabel(res.info.from)} to ${dLabel(res.info.to)}, ${res.info.cats} categories, ${res.info.acc} accounts and ${res.info.people} people with balances.`;
     $("hkPreview").innerHTML = res.state.accounts.map(a=>`<div class="row"><div class="ico" style="background:var(${ACC_COL[a.type]})">${svgI(ACC_ICON[a.type]||"bank")}</div><div class="mid"><div>${esc(a.n)}</div><small>${ACC_TYPE[a.type]}</small></div><div class="amt ${bal[a.id]<0?"neg":""}">${rs(bal[a.id])}</div></div>`).join("")
-      + res.state.debts.map(d=>`<div class="row"><div class="ico" style="background:var(${d.kind==="borrowed"?"--c5":"--c2"})">${esc(d.who[0])}</div><div class="mid"><div>${esc(d.who)}</div><small>${d.kind==="borrowed"?"You owe":"Owes you"}</small></div><div class="amt ${d.kind==="borrowed"?"neg":"in"}">${rs(d.a)}</div></div>`).join("");
+      + res.state.people.filter(p=>Math.abs(pBal(p))>=1).map(p=>{ const b=pBal(p); return `<div class="row"><div class="ico" style="background:var(${b<0?"--c5":"--c2"})">${esc(p.n[0])}</div><div class="mid"><div>${esc(p.n)}</div><small>${b<0?"You owe":"Owes you"} · ${p.entries.length} entries</small></div><div class="amt ${b<0?"neg":"in"}">${rs(Math.abs(b))}</div></div>`; }).join("");
     $("hkConfirm").hidden = false;
     setTimeout(()=>$("hkConfirm").scrollIntoView({behavior:"smooth",block:"center"}), 50);
   } catch(err){ $("hkHint").className = "hint err"; $("hkHint").textContent = err.message || "Couldn't read that file. Make sure it's the Excel export from Hysab Kytab."; }
@@ -1652,6 +1836,7 @@ function show(v){
   if(v==="plan") v = "budgets"; if(v==="settings") v = "prefs";
   if(!VIEWS.includes(v)) v = "home";
   if(MAIN.includes(v)) prevMain = v;
+  if(v!=="people") curPerson = null;
   curView = v; closeDrawer();
   VIEWS.forEach(x => $("view-"+x).hidden = x!==v);
   document.querySelectorAll("#nav [data-view]").forEach(b => { if(b.dataset.view===v) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
