@@ -1738,14 +1738,14 @@ function cRender(){
   if(!inn) return;
   $("cWho").textContent = cloud.email||"Signed in";
   $("cStatus").textContent = (cloud.last ? "Last backup "+new Date(cloud.last).toLocaleString([], {dateStyle:"medium", timeStyle:"short"}) : "No backup from this phone yet") + (cKey ? "" : " · passphrase needed");
-  $("cPhraseLbl").hidden = !!cKey; $("cPhrase2Lbl").hidden = !!cKey || cloud.has!==false;
+  $("cPhraseLbl").hidden = !!cKey; $("cPhrase2Lbl").hidden = !!cKey || !!cloud.has;
   $("cAuto").setAttribute("aria-checked", !!cloud.auto && !!cKey);
 }
 async function cSetKey(pass, pass2){
   if(cKey) return;
   if(!pass || pass.length<8) throw new Error("Choose a passphrase of at least 8 characters.");
-  if(cloud.has===false && pass!==pass2) throw new Error("The two passphrases don't match.");
-  const ex = cloud.has ? await fsGet() : null;
+  if(!cloud.has && pass!==pass2) throw new Error("The two passphrases don't match.");
+  const ex = cloud.has===false ? null : await fsGet();
   let salt; if(ex){ salt = b64d(JSON.parse(ex.blob).s); } else salt = crypto.getRandomValues(new Uint8Array(16));
   const key = await deriveKey(pass, salt);
   if(ex) await openBlob(ex.blob, pass);                 // proves the passphrase is right before we trust it
@@ -1771,7 +1771,8 @@ async function cAuth(kind){
   try {
     const email = $("cEmail").value.trim(), j = await idt(kind, {email, password:$("cPass").value, returnSecureToken:true});
     takeAuth(j, email); $("cPass").value = ""; cKey = null; await idbDel();
-    const ex = await fsGet(); cloud.has = !!ex; delete cloud.last; delete cloud.okReplace; cSave(); cRender();
+    delete cloud.last; delete cloud.okReplace; let ex = null, fe = null; try { ex = await fsGet(); cloud.has = !!ex; } catch(er){ fe = er; delete cloud.has; } cSave(); cRender();
+    if(fe){ cMsg(fe.message, true); return; }
     cMsg(ex ? "Signed in. A cloud backup exists. Enter your passphrase, then tap Restore from cloud." : "Signed in. Choose a passphrase, then tap Back up now.");
   } catch(err){ cMsg(err.message, true); }
 }
