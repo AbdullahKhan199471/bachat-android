@@ -23,6 +23,9 @@ Updates install over the top and keep your data. The one exception is moving fro
 3. On the iPhone: Settings → General → VPN & Device Management → trust your Apple ID. Turn on Settings → Privacy & Security → **Developer Mode**.
 4. With a free Apple ID, Apple makes you repeat step 2 every 7 days. A paid Apple Developer account ($99/year) removes that limit.
 
+## Cloud backup (optional)
+Backup → Cloud backup: sign in with email and choose a passphrase. Data is encrypted on the phone before upload; the passphrase never leaves it. Setup for the owner: a Firebase project with Email/Password sign-in and Firestore, using the rules in the project notes.
+
 ## Moving your data
 In the old app: Settings → Backup → copy. In the new app: Backup → paste → Restore. Or simply import your Hysab Kytab file again.
 
