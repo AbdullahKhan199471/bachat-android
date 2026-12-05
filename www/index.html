@@ -1962,17 +1962,18 @@ function setGreeting(){ const d=new Date(), h=d.getHours();
   const [w,sub] = h>=4&&h<12 ? ["Subah bakhair","Good morning"] : h>=12&&h<16 ? ["Dopahar bakhair","Good afternoon"] : h>=16&&h<20 ? ["Shaam bakhair","Good evening"] : ["Shab bakhair","Good night"];
   $("greetHi").textContent = w; $("greetDate").textContent = sub+" · "+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
 setInterval(setGreeting, 60000);
-const APP_VERSION = "1.8";
+const APP_VERSION = "1.9";
 $("appVer").textContent = APP_VERSION;
 const verNum = v => String(v).replace(/^v/,"").split(".").map(n=>parseInt(n)||0);
 const newer = (a,b) => { const x=verNum(a), y=verNum(b); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
 async function checkAppUpdate(){
-  // Android app only: asks GitHub for the latest version number (no personal data is sent).
+  // Android app only: asks for the latest version number (no personal data is sent). Checked at most once an hour.
   if(!isNative()) return;
-  try{ const last = +localStorage.getItem("bachat-updcheck")||0; if(Date.now()-last < 6*3600e3 && !localStorage.getItem("bachat-updver")) return;
-    let v = localStorage.getItem("bachat-updver");
-    if(Date.now()-last >= 6*3600e3){ const r = await fetch("https://api.github.com/repos/AbdullahKhan199471/bachat-android/releases/latest",{headers:{Accept:"application/vnd.github+json"}});
-      if(!r.ok) return; v = ((await r.json()).tag_name||"").replace(/^v/,""); localStorage.setItem("bachat-updcheck", Date.now()); localStorage.setItem("bachat-updver", v); }
+  try{ const last = +localStorage.getItem("bachat-updcheck")||0; let v = localStorage.getItem("bachat-updver");
+    if(Date.now()-last >= 3600e3 || !v){
+      try { const r = await fetch("https://abdullahkhan199471.github.io/bachat-android/version.json?t="+Date.now(), {cache:"no-store"}); if(r.ok) v = String((await r.json()).version||""); else throw 0; }
+      catch(e){ const r = await fetch("https://api.github.com/repos/AbdullahKhan199471/bachat-android/releases/latest",{headers:{Accept:"application/vnd.github+json"}}); if(!r.ok) return; v = ((await r.json()).tag_name||"").replace(/^v/,""); }
+      localStorage.setItem("bachat-updcheck", Date.now()); localStorage.setItem("bachat-updver", v); }
     if(v && newer(v, APP_VERSION)){ $("updTitle").textContent = `Bachat ${v} is available`; $("updBanner").hidden = false; }
   }catch(e){}
 }

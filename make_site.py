@@ -32,3 +32,6 @@ shutil.rmtree(app, ignore_errors=True)
 shutil.copytree(os.path.join(here, "www"), app)
 open(os.path.join(out, ".nojekyll"), "w").close()
 print("site built:", out)
+
+import json, os
+open(os.path.join(sys.argv[3] if len(sys.argv)>3 else ".", "version.json"), "w").write(json.dumps({"version": open("release-version.txt").read().strip()}))
