@@ -24,7 +24,17 @@ Updates install over the top and keep your data. The one exception is moving fro
 4. With a free Apple ID, Apple makes you repeat step 2 every 7 days. A paid Apple Developer account ($99/year) removes that limit.
 
 ## Cloud backup (optional)
-Backup → Cloud backup: sign in with email and choose a passphrase. Data is encrypted on the phone before upload; the passphrase never leaves it. Setup for the owner: a Firebase project with Email/Password sign-in and Firestore, using the rules in the project notes.
+Backup → Cloud backup: create an account with email + password and confirm the emailed link. Data is encrypted on the phone before upload; signing in on any phone restores it. A recovery code (shown once) unlocks the backup if the password is forgotten.
+
+Owner setup: Firebase project with Email/Password sign-in and Firestore. Rules:
+```
+match /backups/{uid} {
+  allow read, delete: if request.auth != null && request.auth.uid == uid;
+  allow create, update: if request.auth != null && request.auth.uid == uid
+    && request.auth.token.email_verified == true
+    && request.resource.data.blob.size() < 900000;
+}
+```
 
 ## Moving your data
 In the old app: Settings → Backup → copy. In the new app: Backup → paste → Restore. Or simply import your Hysab Kytab file again.

@@ -222,6 +222,7 @@ form.add label.inl{flex-direction:row;align-items:center;gap:8px;font-weight:500
 .pbal{padding:4px 0 8px}.pbal .big{font:800 30px var(--head);font-variant-numeric:tabular-nums}.pbal .big.neg{color:var(--bad)}.pacts{margin-bottom:6px}
 .mono{font:800 12px var(--head);letter-spacing:-.4px;line-height:1}.mono.m4{font-size:10px}.cdot .mono{font-size:7px}.cdot .mono.m4{font-size:5.5px}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px 8px;margin:10px 0}.bgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:4px;font:600 11px var(--body);color:var(--ink);cursor:pointer;text-align:center}.bgrid .ico{width:48px;height:48px}
+.rccode{font:800 22px/1.3 var(--head);letter-spacing:1.5px;text-align:center;padding:14px 8px;margin:6px 0;border-radius:12px;background:var(--bg2,rgba(127,127,127,.12));user-select:all;word-break:break-all}
 details.addbox summary{cursor:pointer;font-weight:700;color:var(--accent);list-style:none;padding:6px 0}
 details.addbox summary::-webkit-details-marker{display:none}
 details.addbox[open] summary{margin-bottom:10px}
@@ -611,29 +612,45 @@ details.addbox[open] summary{margin-bottom:10px}
     </div>
   <div class="panel" id="cloudPanel" hidden>
     <h2 style="margin:0 0 4px;font:700 17px var(--head)">Cloud backup <span class="pill">Encrypted</span></h2>
-    <p class="sub" style="margin:0 0 10px">Sign in with your email to keep a copy online, so deleting the app or changing phones doesn't lose your data. Your data is locked on this phone with a passphrase before it is uploaded. Nobody else can read it, including the people who run the service and the developer of Bachat. <b>If you forget the passphrase, the cloud copy can't be recovered</b>, so keep it somewhere safe.</p>
+    <p class="sub" style="margin:0 0 10px" id="cIntro">Sign in with your email and password on any phone and your data comes back by itself. It is locked on your phone before it is uploaded, so nobody else can read it, including the people who run the service and the developer of Bachat.</p>
+    <div class="set" id="cTop" hidden><div class="mid"><b id="cWho"></b><small id="cStatus"></small></div><button class="btn ghost sm" type="button" id="cSignout">Sign out</button></div>
     <div id="cOutBox">
       <form class="add" id="cForm">
         <label class="full">Email<input id="cEmail" type="email" autocomplete="email" required></label>
-        <label class="full">Account password<input id="cPass" type="password" autocomplete="current-password" minlength="6" required></label>
+        <label class="full">Password<input id="cPass" type="password" autocomplete="current-password" minlength="6" required></label>
         <button class="btn" type="submit" id="cSignin">Sign in</button>
         <button class="btn line" type="button" id="cCreate">Create account</button>
         <button class="btn ghost sm full" type="button" id="cForgot">Forgot password</button>
       </form>
     </div>
+    <div id="cVerifyBox" hidden>
+      <p class="sub" id="cVerifyTxt"></p>
+      <div class="actions"><button class="btn" type="button" id="cVerified">I've verified my email</button><button class="btn line" type="button" id="cResend">Send the link again</button></div>
+    </div>
+    <div id="cRcBox" hidden>
+      <p class="sub" id="cRcTxt"></p>
+      <div class="rccode" id="cRcCode" aria-live="polite"></div>
+      <div class="actions"><button class="btn line sm" type="button" id="cRcCopy">Copy code</button></div>
+      <label class="inl chk"><input type="checkbox" id="cRcOk"> I have saved this code somewhere safe</label>
+      <button class="btn full" type="button" id="cRcGo" style="margin-top:8px">Continue</button>
+    </div>
+    <div id="cRcIn" hidden>
+      <p class="sub" id="cRcInTxt"></p>
+      <form class="add" onsubmit="return false"><label class="full">Recovery code<input id="cRcInput" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters"></label></form>
+      <button class="btn full" type="button" id="cRcSubmit" style="margin-top:8px">Unlock my backup</button>
+    </div>
+    <div id="cChoiceBox" hidden>
+      <p class="sub" id="cChoiceTxt"></p>
+      <div class="actions"><button class="btn" type="button" id="cUseCloud">Use my cloud data</button><button class="btn line" type="button" id="cKeepPhone">Keep this phone's data</button></div>
+    </div>
     <div id="cInBox" hidden>
-      <div class="set"><div class="mid"><b id="cWho"></b><small id="cStatus"></small></div><button class="btn ghost sm" type="button" id="cSignout">Sign out</button></div>
-      <form class="add" id="cKeyForm" onsubmit="return false">
-        <label class="full" id="cPhraseLbl">Backup passphrase<input id="cPhrase" type="password" autocomplete="off" minlength="8" placeholder="At least 8 characters"></label>
-        <label class="full" id="cPhrase2Lbl" hidden>Type it again<input id="cPhrase2" type="password" autocomplete="off"></label>
-      </form>
-      <div class="actions" style="margin-top:8px"><button class="btn" type="button" id="cBackup">Back up now</button><button class="btn line" type="button" id="cRestore">Restore from cloud</button><button class="btn danger" type="button" id="cRestoreGo" hidden>Replace my data</button></div>
-      <div class="set"><div class="mid"><b>Back up automatically</b><small>Uploads a fresh encrypted copy shortly after you make changes</small></div><button class="switch" id="cAuto" role="switch" aria-checked="false" aria-label="Back up automatically" type="button"></button></div>
-      <div style="margin-top:6px"><button class="btn ghost sm" type="button" id="cDelete">Delete my cloud copy</button></div>
+      <div class="actions"><button class="btn" type="button" id="cBackup">Back up now</button><button class="btn line" type="button" id="cRestore">Restore from cloud</button></div>
+      <div class="set"><div class="mid"><b>Back up automatically</b><small>Saves an encrypted copy shortly after every change</small></div><button class="switch" id="cAuto" role="switch" aria-checked="false" aria-label="Back up automatically" type="button"></button></div>
+      <div class="actions"><button class="btn ghost sm" type="button" id="cNewRc">New recovery code</button><button class="btn ghost sm" type="button" id="cDelete">Delete my cloud copy</button></div>
     </div>
     <p class="hint" id="cMsg"></p>
   </div>
-  </section>
+</section>
 
   <!-- SETTINGS -->
   <section class="view" id="view-prefs" hidden>
@@ -1676,35 +1693,41 @@ $("wipeBtn").onclick = () => { $("wipeConfirm").hidden = false; };
 $("wipeConfirm").onclick = () => { $("wipeConfirm").hidden = true; replaceState(emptyState({...S.settings,pin:null}),"All data deleted"); };
 
 
-/* ---------- encrypted cloud backup (Firebase REST; the cloud only ever sees ciphertext) ---------- */
+/* ---------- encrypted cloud backup (Firebase REST). The cloud only ever stores ciphertext. ----------
+   A random data key locks the backup. That key is itself locked twice: by the account password and by a recovery code.
+   Signing in on a new phone unlocks it with the password, so there is nothing else to type. */
 const CLOUD = window.BACHAT_CLOUD || {apiKey:"AIzaSyBEu0Aglj9HuQymNuazQQ3WrgV9G10Hhro", projectId:"bachat-16a90"};
 const CK = "bachat-cloud";
 let cloud = {}; try { cloud = JSON.parse(localStorage.getItem(CK)||"{}")||{}; } catch(e) {}
 const cSave = () => { try { localStorage.setItem(CK, JSON.stringify(cloud)); } catch(e) {} };
-let cKey = null, cTimer = null, cBusy = false, pendingCloud = null;
+let cKey = null, cTimer = null, cBusy = false, cStage = "out", cPw = null, cPend = null, cState = null, cCloudDoc = null;
 const b64e = u => { let t=""; for(let i=0;i<u.length;i+=0x8000) t+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(t); };
 const b64d = t => Uint8Array.from(atob(t), c=>c.charCodeAt(0));
 async function pipe(u8, Ctor, fmt){ const st = new Ctor(fmt), w = st.writable.getWriter(); w.write(u8); w.close(); return new Uint8Array(await new Response(st.readable).arrayBuffer()); }
 const canZip = typeof CompressionStream !== "undefined" && typeof DecompressionStream !== "undefined";
-async function deriveKey(pass, salt){
-  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass.normalize("NFKC")), "PBKDF2", false, ["deriveKey"]);
+async function kdf(secret, salt){
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(secret).normalize("NFKC")), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:250000, hash:"SHA-256"}, km, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
 }
+async function wrapRaw(raw, secret){ const s = crypto.getRandomValues(new Uint8Array(16)), i = crypto.getRandomValues(new Uint8Array(12)), k = await kdf(secret, s);
+  return {s:b64e(s), i:b64e(i), c:b64e(new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv:i}, k, raw)))}; }
+async function unwrapRaw(w, secret){ try { const k = await kdf(secret, b64d(w.s)); return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(w.i)}, k, b64d(w.c))); } catch(e){ return null; } }
+const importDK = raw => crypto.subtle.importKey("raw", raw, "AES-GCM", true, ["encrypt","decrypt"]);
+const newRc = () => { const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r=crypto.getRandomValues(new Uint8Array(16)); let t=""; for(let i=0;i<16;i++){ t+=A[r[i]%32]; if(i%4===3&&i<15) t+="-"; } return t; };
+const normRc = t => String(t||"").toUpperCase().replace(/[^A-Z2-9]/g,"");
 async function sealState(){
   let raw = new TextEncoder().encode(JSON.stringify(S)), z = 0;
   if(canZip){ raw = await pipe(raw, CompressionStream, "gzip"); z = 1; }
-  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, cKey.key, raw));
-  return JSON.stringify({v:1, z, s:b64e(cKey.salt), i:b64e(iv), c:b64e(ct)});
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, cKey, raw));
+  return JSON.stringify({v:2, z, i:b64e(iv), c:b64e(ct)});
 }
-async function openBlob(text, pass){
-  const o = JSON.parse(text); const salt = b64d(o.s);
-  let key = cKey && b64e(cKey.salt)===o.s ? cKey.key : null;
-  if(!key){ if(!pass) throw new Error("Enter your backup passphrase first."); key = await deriveKey(pass, salt); }
-  let raw; try { raw = new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(o.i)}, key, b64d(o.c))); } catch(e){ throw new Error("That passphrase doesn't match this backup."); }
+async function openState(text, key){
+  const o = JSON.parse(text); if(o.v!==2) throw new Error("old");
+  let raw = new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(o.i)}, key, b64d(o.c)));
   if(o.z) raw = await pipe(raw, DecompressionStream, "gzip");
-  return {state: JSON.parse(new TextDecoder().decode(raw)), key, salt};
+  return JSON.parse(new TextDecoder().decode(raw));
 }
-// remember the key on this device only (non-extractable), so auto-backup survives app restarts
+// the unlocked key stays on this phone only, so automatic backup keeps working after a restart
 const idb = () => new Promise((res,rej)=>{ const r = indexedDB.open("bachat-cloud",1); r.onupgradeneeded = () => r.result.createObjectStore("k"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 async function idbPut(v){ try { const d = await idb(); d.transaction("k","readwrite").objectStore("k").put(v,"key"); } catch(e){} }
 async function idbGet(){ try { const d = await idb(); return await new Promise(res=>{ const q = d.transaction("k").objectStore("k").get("key"); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); } catch(e){ return null; } }
@@ -1715,7 +1738,10 @@ async function jf(url, opt){
   let r; try { r = await fetch(url, opt); } catch(e){ throw new Error("Can't reach the internet right now."); }
   if(r.status===404 && url.includes("firestore")) return null;
   const j = await r.json().catch(()=>({}));
-  if(!r.ok){ const m = (j.error && (j.error.message||"")).split(" ")[0]; if(/API key not valid|API_KEY_INVALID/i.test(JSON.stringify(j))) throw new Error("Cloud backup isn't set up correctly yet (key rejected). Please tell the app owner."); if(m==="OPERATION_NOT_ALLOWED"||m==="CONFIGURATION_NOT_FOUND") throw new Error("Email sign-in isn't switched on for this app yet. Please tell the app owner."); throw new Error(FRIENDLY[m] || (j.error && j.error.status==="PERMISSION_DENIED" ? "The online storage refused access. Ask the app owner to check the cloud rules." : "Something went wrong ("+(m||r.status)+").")); }
+  if(!r.ok){ const m = (j.error && (j.error.message||"")).split(" ")[0];
+    if(/API key not valid|API_KEY_INVALID/i.test(JSON.stringify(j))) throw new Error("Cloud backup isn't set up correctly yet (key rejected). Please tell the app owner.");
+    if(m==="OPERATION_NOT_ALLOWED"||m==="CONFIGURATION_NOT_FOUND") throw new Error("Email sign-in isn't switched on for this app yet. Please tell the app owner.");
+    throw new Error(FRIENDLY[m] || (j.error && j.error.status==="PERMISSION_DENIED" ? "The online storage refused access. If you just verified your email, wait a moment and try again." : "Something went wrong ("+(m||r.status)+").")); }
   return j;
 }
 const idt = (path, body) => jf(`https://identitytoolkit.googleapis.com/v1/accounts:${path}?key=${CLOUD.apiKey}`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
@@ -1727,81 +1753,123 @@ async function cToken(){
   cloud.id = j.id_token; cloud.refresh = j.refresh_token||cloud.refresh; cloud.exp = Date.now() + (Number(j.expires_in)||3600)*1000; cSave(); return cloud.id;
 }
 const docUrl = () => `https://firestore.googleapis.com/v1/projects/${CLOUD.projectId}/databases/(default)/documents/backups/${cloud.uid}`;
-async function fsGet(){ const t = await cToken(); const j = await jf(docUrl(), {headers:{Authorization:"Bearer "+t}}); return j && j.fields ? {blob:j.fields.blob.stringValue, at:Number(j.fields.updatedAt.integerValue)} : null; }
-async function fsPut(blob){ const t = await cToken(), at = Date.now();
-  await jf(docUrl(), {method:"PATCH", headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"}, body:JSON.stringify({fields:{blob:{stringValue:blob}, updatedAt:{integerValue:String(at)}}})}); return at; }
+async function fsGet(){ const t = await cToken(); const j = await jf(docUrl(), {headers:{Authorization:"Bearer "+t}}); if(!j || !j.fields) return null; const f = j.fields;
+  return {blob:f.blob.stringValue, keys:f.keys ? f.keys.stringValue : null, at:Number(f.updatedAt.integerValue)}; }
+async function fsPut(f){ const t = await cToken(), at = Date.now(), fields = {updatedAt:{integerValue:String(at)}};
+  if(f.blob) fields.blob = {stringValue:f.blob}; if(f.keys) fields.keys = {stringValue:f.keys};
+  const mask = Object.keys(fields).map(k=>"updateMask.fieldPaths="+k).join("&");
+  await jf(docUrl()+"?"+mask, {method:"PATCH", headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"}, body:JSON.stringify({fields})}); return at; }
+async function cVerifiedNow(){ const j = await idt("lookup", {idToken: await cToken()}); return !!(j.users && j.users[0] && j.users[0].emailVerified); }
 
 const cMsg = (m, err) => { $("cMsg").textContent = m||""; $("cMsg").className = "hint"+(err?" err":""); };
+const fmtT = t => new Date(t).toLocaleString([], {dateStyle:"medium", timeStyle:"short"});
 function cRender(){
   $("cloudPanel").hidden = !CLOUD.apiKey;
-  const inn = !!cloud.refresh; $("cOutBox").hidden = inn; $("cInBox").hidden = !inn;
-  if(!inn) return;
-  $("cWho").textContent = cloud.email||"Signed in";
-  $("cStatus").textContent = (cloud.last ? "Last backup "+new Date(cloud.last).toLocaleString([], {dateStyle:"medium", timeStyle:"short"}) : "No backup from this phone yet") + (cKey ? "" : " · passphrase needed");
-  $("cPhraseLbl").hidden = !!cKey; $("cPhrase2Lbl").hidden = !!cKey || !!cloud.has;
-  $("cAuto").setAttribute("aria-checked", !!cloud.auto && !!cKey);
+  const show = {out:"cOutBox", verify:"cVerifyBox", rcshow:"cRcBox", rcin:"cRcIn", choice:"cChoiceBox", in:"cInBox"};
+  for(const k in show) $(show[k]).hidden = cStage!==k;
+  $("cTop").hidden = cStage==="out"; $("cIntro").hidden = cStage!=="out";
+  $("cWho").textContent = cloud.email||"";
+  $("cStatus").textContent = cStage==="in" ? (cloud.last ? "Last backup "+fmtT(cloud.last) : "Not backed up yet") : "";
+  $("cAuto").setAttribute("aria-checked", !!cloud.auto);
 }
-async function cSetKey(pass, pass2){
-  if(cKey) return;
-  if(!pass || pass.length<8) throw new Error("Choose a passphrase of at least 8 characters.");
-  if(!cloud.has && pass!==pass2) throw new Error("The two passphrases don't match.");
-  const ex = cloud.has===false ? null : await fsGet();
-  let salt; if(ex){ salt = b64d(JSON.parse(ex.blob).s); } else salt = crypto.getRandomValues(new Uint8Array(16));
-  const key = await deriveKey(pass, salt);
-  if(ex) await openBlob(ex.blob, pass);                 // proves the passphrase is right before we trust it
-  cKey = {salt, key}; await idbPut(cKey);
-}
-async function cPush(auto){
-  if(cBusy) return; cBusy = true;
-  try {
-    const ex = await fsGet();
-    if(ex && cloud.last && ex.at > cloud.last && auto){ cMsg("Your cloud copy was changed from another device. Open Cloud backup to choose what to keep.", true); cloud.auto = false; cSave(); return; }
-    if(ex && !cloud.last && !cloud.okReplace){ cMsg("There is already a cloud backup. Tap “Restore from cloud” to use it, or tap Back up now again to replace it.", true); cloud.okReplace = true; return; }
-    cloud.last = await fsPut(await sealState()); cloud.has = true; delete cloud.okReplace; cSave(); cRender();
-    if(!auto) cMsg("Backed up and locked with your passphrase."); 
-  } catch(e){ if(!auto) cMsg(e.message, true); }
-  finally { cBusy = false; }
-}
-function cSchedule(){ if(!CLOUD.apiKey || !cloud.refresh || !cloud.auto || !cKey || !cloud.last) return; clearTimeout(cTimer); cTimer = setTimeout(()=>cPush(true), 20000); }
+function cGo(stage, msg, err){ cStage = stage; cRender(); cMsg(msg, err); }
 
-$("cForm").addEventListener("submit", async e => { e.preventDefault(); await cAuth("signInWithPassword"); });
-$("cCreate").onclick = async () => { if($("cForm").reportValidity()) await cAuth("signUp"); };
 async function cAuth(kind){
   cMsg("Please wait…");
   try {
-    const email = $("cEmail").value.trim(), j = await idt(kind, {email, password:$("cPass").value, returnSecureToken:true});
-    takeAuth(j, email); $("cPass").value = ""; cKey = null; await idbDel();
-    delete cloud.last; delete cloud.okReplace; let ex = null, fe = null; try { ex = await fsGet(); cloud.has = !!ex; } catch(er){ fe = er; delete cloud.has; } cSave(); cRender();
-    if(fe){ cMsg(fe.message, true); return; }
-    cMsg(ex ? "Signed in. A cloud backup exists. Enter your passphrase, then tap Restore from cloud." : "Signed in. Choose a passphrase, then tap Back up now.");
+    const email = $("cEmail").value.trim(), pw = $("cPass").value, j = await idt(kind, {email, password:pw, returnSecureToken:true});
+    takeAuth(j, email); cPw = pw; $("cPass").value = ""; cKey = null; await idbDel(); delete cloud.last; delete cloud.stage; cSave();
+    if(kind==="signUp"){ await idt("sendOobCode", {requestType:"VERIFY_EMAIL", idToken:j.idToken}); await cNeedVerify(true); }
+    else await cContinue();
   } catch(err){ cMsg(err.message, true); }
 }
-$("cForgot").onclick = async () => { const email = $("cEmail").value.trim(); if(!email){ cMsg("Type your email above first.", true); return; }
-  try { await idt("sendOobCode", {requestType:"PASSWORD_RESET", email}); cMsg("If that email has an account, a reset link is on its way. Resetting the password does not change your backup passphrase."); } catch(err){ cMsg(err.message, true); } };
-$("cBackup").onclick = async () => { cMsg("Backing up…"); try { await cSetKey($("cPhrase").value, $("cPhrase2").value); $("cPhrase").value = $("cPhrase2").value = ""; } catch(err){ cMsg(err.message, true); return; } await cPush(false); cRender(); };
-$("cRestore").onclick = async () => {
-  cMsg("Checking the cloud…");
-  try {
-    const ex = await fsGet(); if(!ex){ cMsg("There is no backup in the cloud yet.", true); return; }
-    const o = await openBlob(ex.blob, $("cPhrase").value);
-    if(!Array.isArray(o.state.txns) || !Array.isArray(o.state.accounts)) throw new Error("That backup looks damaged.");
-    if(!cKey){ cKey = {salt:o.salt, key:o.key}; await idbPut(cKey); $("cPhrase").value = ""; }
-    pendingCloud = {state:o.state, at:ex.at}; $("cRestoreGo").hidden = false;
-    cMsg(`Found a backup from ${new Date(ex.at).toLocaleString([], {dateStyle:"medium", timeStyle:"short"})} with ${o.state.txns.length} transactions and ${o.state.accounts.length} accounts. Tap Replace my data to use it. A copy of what's on this phone is kept first.`); cRender();
-  } catch(err){ cMsg(err.message, true); }
-};
-$("cRestoreGo").onclick = () => { if(!pendingCloud) return;
+async function cNeedVerify(sent){
+  cloud.stage = "verify"; cSave();
+  $("cVerifyTxt").textContent = `We emailed a confirmation link to ${cloud.email}. Open it (check Spam too), then come back and tap the button below.`;
+  cGo("verify", sent ? "Link sent." : "Please confirm your email first.");
+}
+async function cContinue(){
+  if(!(await cVerifiedNow())){ await cNeedVerify(false); return; }
+  delete cloud.stage; cloud.exp = 0; cSave();          // fetch a fresh token that carries the "verified" mark
+  if(!cPw){ cloud = {}; cSave(); cGo("out", "Your email is confirmed. Now sign in with your email and password."); return; }
+  const ex = await fsGet(); cCloudDoc = ex;
+  if(!ex || !ex.keys){
+    if(ex && !ex.keys && (S.sample || !S.txns.length)){ cloud = {}; cSave(); cGo("out", "This account has a backup in an older format, so open Bachat on the phone that has your data and sign in there first.", true); return; }
+    const raw = crypto.getRandomValues(new Uint8Array(32)), rc = newRc();
+    cPend = {raw, rc, keys:JSON.stringify({pw:await wrapRaw(raw,cPw), rc:await wrapRaw(raw,normRc(rc))}), first:true};
+    cShowRc("Your backup is ready to be created. Save this recovery code. If you ever forget your password, it is the only way to unlock your data again."); return;
+  }
+  const keys = JSON.parse(ex.keys); let raw = await unwrapRaw(keys.pw, cPw);
+  if(!raw){ $("cRcInTxt").textContent = "Your password was changed since this backup was made. Type your recovery code once to unlock it again."; cGo("rcin"); return; }
+  await cUnlocked(raw, ex);
+}
+function cShowRc(txt){ $("cRcTxt").textContent = txt; $("cRcCode").textContent = cPend.rc; $("cRcOk").checked = false; cGo("rcshow"); }
+async function cUnlocked(raw, ex){
+  cKey = await importDK(raw); await idbPut(cKey); cloud.has = true; cloud.auto = true; cSave();
+  let st; try { st = await openState(ex.blob, cKey); } catch(e){ cGo("out","That backup couldn't be opened.", true); return; }
+  cState = {state:st, at:ex.at};
+  if(S.sample || !S.txns.length) { cApply(); return; }
+  $("cChoiceTxt").textContent = `Your cloud backup (${fmtT(ex.at)}) has ${st.txns.length} transactions. This phone has ${S.txns.length}. Which one do you want to keep?`;
+  cGo("choice");
+}
+function cApply(){
   try { localStorage.setItem("bachat-pre-restore", JSON.stringify(S)); } catch(e){}
-  const p = pendingCloud; pendingCloud = null; $("cRestoreGo").hidden = true;
-  replaceState(p.state, "Restored from the cloud"); cloud.last = p.at; cloud.has = true; cSave(); cRender(); cMsg("Restored."); };
-$("cAuto").onclick = () => { if(!cKey){ cMsg("Enter your passphrase and back up once first.", true); return; } cloud.auto = !cloud.auto; cSave(); cRender(); if(cloud.auto) cSchedule(); };
-$("cSignout").onclick = async () => { cloud = {}; cSave(); cKey = null; await idbDel(); pendingCloud = null; $("cRestoreGo").hidden = true; cRender(); cMsg("Signed out. Your data on this phone is untouched."); };
+  replaceState(cState.state, "Restored from the cloud"); cloud.last = cState.at; cloud.has = true; cSave(); cState = null; cGo("in", "Signed in. Your data is back."); }
+$("cUseCloud").onclick = () => { if(cState) cApply(); };
+$("cKeepPhone").onclick = async () => { cState = null; cGo("in"); await cPush(false, true); };
+$("cRcCopy").onclick = async () => { try { await navigator.clipboard.writeText(cPend.rc); cMsg("Code copied."); } catch(e){ cMsg("Select the code and copy it.", true); } };
+$("cRcGo").onclick = async () => {
+  if(!$("cRcOk").checked){ cMsg("Tick the box once the code is saved.", true); return; }
+  try {
+    if(cPend.first){ cKey = await importDK(cPend.raw); await idbPut(cKey); cloud.last = await fsPut({blob:await sealState(), keys:cPend.keys}); cloud.has = true; cloud.auto = true; }
+    else { await fsPut({keys:cPend.keys}); }
+    cSave(); cPend = null; cGo("in", "Done. Your data is backed up and locked."); toast("Cloud backup is on");
+  } catch(e){ cMsg(e.message, true); }
+};
+$("cRcSubmit").onclick = async () => {
+  try {
+    const ex = cCloudDoc || await fsGet(), keys = JSON.parse(ex.keys), raw = await unwrapRaw(keys.rc, normRc($("cRcInput").value));
+    if(!raw){ cMsg("That recovery code doesn't match.", true); return; }
+    keys.pw = await wrapRaw(raw, cPw); await fsPut({keys:JSON.stringify(keys)}); $("cRcInput").value = "";
+    await cUnlocked(raw, ex);
+  } catch(e){ cMsg(e.message, true); }
+};
+$("cNewRc").onclick = async () => { try { const ex = await fsGet(), keys = JSON.parse(ex.keys), raw = new Uint8Array(await crypto.subtle.exportKey("raw", cKey)), rc = newRc();
+  keys.rc = await wrapRaw(raw, normRc(rc)); cPend = {raw, rc, keys:JSON.stringify(keys), first:false}; cShowRc("This is your new recovery code. The old one no longer works."); } catch(e){ cMsg(e.message, true); } };
+
+async function cPush(auto, force){
+  if(cBusy || !cKey) return; cBusy = true;
+  try {
+    const ex = await fsGet();
+    if(ex && cloud.last && ex.at > cloud.last && !force){ if(auto){ cMsg("Your cloud copy changed on another device. Open Cloud backup to choose what to keep.", true); cloud.auto = false; cSave(); cRender(); } else { cCloudDoc = ex; const st = await openState(ex.blob, cKey); cState = {state:st, at:ex.at}; $("cChoiceTxt").textContent = `Another device saved a newer backup (${fmtT(ex.at)}, ${st.txns.length} transactions). This phone has ${S.txns.length}. Which one do you want to keep?`; cGo("choice"); } return; }
+    cloud.last = await fsPut({blob:await sealState()}); cloud.has = true; cSave(); cRender();
+    if(!auto) cMsg("Backed up and locked.");
+  } catch(e){ if(!auto) cMsg(e.message, true); }
+  finally { cBusy = false; }
+}
+function cSchedule(){ if(!CLOUD.apiKey || !cloud.refresh || !cloud.auto || !cKey || !cloud.last || cStage!=="in") return; clearTimeout(cTimer); cTimer = setTimeout(()=>cPush(true), 20000); }
+
+$("cForm").addEventListener("submit", async e => { e.preventDefault(); await cAuth("signInWithPassword"); });
+$("cCreate").onclick = async () => { if($("cForm").reportValidity()) await cAuth("signUp"); };
+$("cForgot").onclick = async () => { const email = $("cEmail").value.trim(); if(!email){ cMsg("Type your email above first.", true); return; }
+  try { await idt("sendOobCode", {requestType:"PASSWORD_RESET", email}); cMsg("If that email has an account, a reset link is on its way. After resetting, sign in and type your recovery code once."); } catch(err){ cMsg(err.message, true); } };
+$("cVerified").onclick = async () => { try { cMsg("Checking…"); await cContinue(); } catch(e){ cMsg(e.message, true); } };
+$("cResend").onclick = async () => { try { await idt("sendOobCode", {requestType:"VERIFY_EMAIL", idToken: await cToken()}); cMsg("Link sent again. Check Spam too."); } catch(e){ cMsg(e.message, true); } };
+$("cBackup").onclick = async () => { cMsg("Backing up…"); await cPush(false); };
+$("cRestore").onclick = async () => { try { cMsg("Checking the cloud…"); const ex = await fsGet(); if(!ex){ cMsg("There is no backup in the cloud yet.", true); return; }
+  const st = await openState(ex.blob, cKey); cState = {state:st, at:ex.at}; $("cChoiceTxt").textContent = `Cloud backup from ${fmtT(ex.at)}: ${st.txns.length} transactions. This phone has ${S.txns.length}. Replace this phone's data with the cloud copy? A safety copy of this phone's data is kept.`; cGo("choice"); } catch(e){ cMsg(e.message, true); } };
+$("cAuto").onclick = () => { cloud.auto = !cloud.auto; cSave(); cRender(); if(cloud.auto) cSchedule(); };
+$("cSignout").onclick = async () => { cloud = {}; cSave(); cKey = null; cPw = null; cPend = null; cState = null; await idbDel(); cGo("out", "Signed out. Your data on this phone is untouched."); };
 $("cDelete").onclick = async e => { const b = e.currentTarget;
   if(!b.dataset.armed){ b.dataset.armed = "1"; b.textContent = "Tap again to delete the cloud copy"; setTimeout(()=>{ delete b.dataset.armed; b.textContent = "Delete my cloud copy"; }, 5000); return; }
   delete b.dataset.armed; b.textContent = "Delete my cloud copy";
-  try { const t = await cToken(); await jf(docUrl(), {method:"DELETE", headers:{Authorization:"Bearer "+t}}).catch(()=>{}); cloud.has = false; delete cloud.last; cloud.auto = false; cKey = null; await idbDel(); cSave(); cRender(); cMsg("Cloud copy deleted. Your data on this phone is untouched."); } catch(err){ cMsg(err.message, true); } };
+  try { const t = await cToken(); await jf(docUrl(), {method:"DELETE", headers:{Authorization:"Bearer "+t}}).catch(()=>{}); cloud = {email:cloud.email, uid:cloud.uid, refresh:cloud.refresh, id:cloud.id, exp:cloud.exp}; cKey = null; await idbDel(); cSave(); cPw = null; cGo("out", "Cloud copy deleted. Your data on this phone is untouched. Sign in again to start a new backup."); cloud = {}; cSave(); } catch(err){ cMsg(err.message, true); } };
 window.__cr = 1;
-(async () => { if(cloud.refresh){ const k = await idbGet(); if(k) cKey = k; } cRender(); })();
+(async () => {
+  if(cloud.refresh){ if(cloud.stage==="verify"){ cStage = "verify"; $("cVerifyTxt").textContent = `We emailed a confirmation link to ${cloud.email}. Open it (check Spam too), then tap the button below.`; }
+    else { const k = await idbGet(); if(k){ cKey = k; cStage = "in"; } else { cloud = {}; cSave(); } } }
+  cRender();
+})();
 
 /* ---------- Hysab Kytab import ---------- */
 const REAL_RE = /cash|bank|wallet|saving|jazz|easypaisa|ltd|invest|securities|fund|meezan|hbl|ubl|mcb|alfalah|habib|islamic|sadapay|nayapay|pay$/i;
@@ -1894,7 +1962,7 @@ function setGreeting(){ const d=new Date(), h=d.getHours();
   const [w,sub] = h>=4&&h<12 ? ["Subah bakhair","Good morning"] : h>=12&&h<16 ? ["Dopahar bakhair","Good afternoon"] : h>=16&&h<20 ? ["Shaam bakhair","Good evening"] : ["Shab bakhair","Good night"];
   $("greetHi").textContent = w; $("greetDate").textContent = sub+" · "+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
 setInterval(setGreeting, 60000);
-const APP_VERSION = "1.7";
+const APP_VERSION = "1.8";
 $("appVer").textContent = APP_VERSION;
 const verNum = v => String(v).replace(/^v/,"").split(".").map(n=>parseInt(n)||0);
 const newer = (a,b) => { const x=verNum(a), y=verNum(b); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
