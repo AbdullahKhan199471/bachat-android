@@ -4,7 +4,7 @@ import sys, shutil, os
 src, markf, out = sys.argv[1:4]
 here = os.path.dirname(os.path.abspath(__file__))
 mark = open(markf).read().strip()
-body = open(src).read().replace("__MARK__", mark).replace("__APPURL__", "app/")
+body = open(src).read().replace("__MARK__", mark).replace("__APPURL__", "app/").replace("__VER__", open("release-version.txt").read().strip())
 title_end = body.index("</title>") + len("</title>")
 head_bits, rest = body[:title_end], body[title_end:]
 page = f"""<!doctype html>
