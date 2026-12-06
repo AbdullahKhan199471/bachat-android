@@ -1169,7 +1169,7 @@ function render(){
   $("inc").textContent = rs(inc); $("exp").textContent = rs(exp); $("net").textContent = rs(inc-exp);
   $("eyeBtn").innerHTML = svgI(S.settings.hide?"eyeoff":"eye"); $("eyeBtn").setAttribute("aria-pressed", !!S.settings.hide);
   $("eyeBtn").setAttribute("aria-label", S.settings.hide ? "Show balances" : "Hide balances");
-  { const ec = expCats(), sbm = spendBy(selYM), tb = ec.reduce((a,k)=>a+(S.budgets[k]||0),0), spb = ec.reduce((a,k)=>a+(sbm[k]||0),0);
+  { const ec = expCats(), sbm = spendBy(selYM), tb = ec.reduce((a,k)=>a+(S.budgets[k]||0),0), spb = Object.values(sbm).reduce((a,v)=>a+v,0);
     $("blTrack").hidden = !tb;
     $("blText").textContent = tb ? `${rs(spb)} of ${rs(tb)} budget used` : "No budgets yet. Set them in Budgets.";
     $("blDays").textContent = selYM===thisYM ? (n=>n===0?"Last day":n===1?"1 day left":`${n} days left`)(dim(thisYM)-now.getDate()) : "Month closed";
@@ -1270,9 +1270,9 @@ function renderDebts(){
 
 function renderPlan(sb){
   const ec = expCats();
-  const totalB = ec.reduce((a,k)=>a+(S.budgets[k]||0),0), spentB = ec.reduce((a,k)=>a+(sb[k]||0),0);
+  const totalB = ec.reduce((a,k)=>a+(S.budgets[k]||0),0), spentB = Object.values(sb).reduce((a,v)=>a+v,0);
   $("budgetSum").innerHTML = `<span>${ymLabel(selYM)}</span><span>Spent <b>${rs(spentB)}</b> of <b>${rs(totalB)}</b> budgeted</span>`;
-  const rows = ec.map(k=>({k,lim:S.budgets[k]||0,sp:sb[k]||0,avg:avg3(k)}));
+  const rows = [...ec, ...Object.keys(sb).filter(k=>!ec.includes(k) && sb[k]>0)].map(k=>({k,lim:S.budgets[k]||0,sp:sb[k]||0,avg:avg3(k)}));
   const active = rows.filter(r=>r.lim||r.sp||r.avg).sort((a,b)=>(b.lim||b.avg)-(a.lim||a.avg));
   const shown = showAllBudgets ? [...active, ...rows.filter(r=>!(r.lim||r.sp||r.avg))] : active;
   $("allBudgets").hidden = active.length === rows.length;
@@ -1900,7 +1900,7 @@ function setGreeting(){ const d=new Date(), h=d.getHours();
   const [w,sub] = h>=4&&h<12 ? ["Subah bakhair","Good morning"] : h>=12&&h<16 ? ["Dopahar bakhair","Good afternoon"] : h>=16&&h<20 ? ["Shaam bakhair","Good evening"] : ["Shab bakhair","Good night"];
   $("greetHi").textContent = w; $("greetDate").textContent = sub+" · "+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
 setInterval(setGreeting, 60000);
-const APP_VERSION = "2.0.1";
+const APP_VERSION = "2.0.2";
 $("appVer").textContent = APP_VERSION;
 const verNum = v => String(v).replace(/^v/,"").split(".").map(n=>parseInt(n)||0);
 const newer = (a,b) => { const x=verNum(a), y=verNum(b); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
