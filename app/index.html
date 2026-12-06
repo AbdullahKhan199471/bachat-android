@@ -1866,7 +1866,25 @@ $("cBackup").onclick = async () => { cMsg("Backing up…"); await cPush(false); 
 $("cRestore").onclick = async () => { try { cMsg("Checking the cloud…"); const ex = await fsGet(); if(!ex){ cMsg("There is no backup in the cloud yet.", true); return; }
   const st = await openState(ex.blob, cKey); cState = {state:st, at:ex.at}; $("cChoiceTxt").textContent = `Cloud backup from ${fmtT(ex.at)}: ${st.txns.length} transactions. This phone has ${S.txns.length}. Replace this phone's data with the cloud copy? A safety copy of this phone's data is kept.`; cGo("choice"); } catch(e){ cMsg(e.message, true); } };
 $("cAuto").onclick = () => { cloud.auto = !cloud.auto; cSave(); cRender(); if(cloud.auto) cSchedule(); };
-$("cSignout").onclick = async () => { cloud = {}; cSave(); cKey = null; cPw = null; cPend = null; cState = null; await idbDel(); cGo("out", "Signed out. Your data on this phone is untouched."); };
+$("cSignout").onclick = async () => {
+  const btn = $("cSignout"); btn.disabled = true;
+  try {
+    if(cKey && cloud.refresh){
+      cMsg("Backing up your latest data first…"); clearTimeout(cTimer);
+      for(let i=0;i<40 && cBusy;i++) await new Promise(r=>setTimeout(r,250));
+      const before = cloud.last; await cPush(false);
+      if(cloud.dirty || !cloud.last || cloud.last===before){ if(cStage!=="choice") cMsg("Couldn't back up your data, so you are still signed in. Check your internet and try again.", true); return; }
+      cloud = {}; cSave(); cKey = null; cPw = null; cPend = null; cState = null; await idbDel();
+      replaceState(emptyState(S.settings), "Signed out");
+      try { localStorage.removeItem("bachat-pre-restore"); localStorage.setItem("bachat-locked","1"); localStorage.removeItem("bachat-gate"); } catch(e){}
+      cGo("out", "You are signed out. Your data is safe in the cloud. Log in to bring it back.");
+    } else {
+      cloud = {}; cSave(); cKey = null; cPw = null; cPend = null; cState = null; await idbDel(); try { localStorage.removeItem("bachat-gate"); } catch(e){}
+      cGo("out", "You are signed out.");
+    }
+    cChip(); openGate();
+  } finally { btn.disabled = false; }
+};
 $("cDelete").onclick = async e => { const b = e.currentTarget;
   if(!b.dataset.armed){ b.dataset.armed = "1"; b.textContent = "Tap again to delete the cloud copy"; setTimeout(()=>{ delete b.dataset.armed; b.textContent = "Delete my cloud copy"; }, 5000); return; }
   delete b.dataset.armed; b.textContent = "Delete my cloud copy";
@@ -1883,11 +1901,12 @@ function cChip(){
   } else if(CLOUD.apiKey && !S.sample && S.txns.length){ t = "Not backed up. Tap to sign in and protect your data"; k = "warn"; }
   c.hidden = !t; c.textContent = t; c.className = "cloudchip "+k;
 }
-function openGate(){ gateOpen = true; $("gateSlot").appendChild($("cloudPanel")); $("cloudPanel").hidden = false; $("gate").hidden = false; document.body.style.overflow = "hidden"; cRender(); }
+function isLocked(){ try { return !!localStorage.getItem("bachat-locked"); } catch(e){ return false; } }
+function openGate(){ gateOpen = true; $("gateSkip").hidden = isLocked(); $("gateSlot").appendChild($("cloudPanel")); $("cloudPanel").hidden = false; $("gate").hidden = false; document.body.style.overflow = "hidden"; cRender(); }
 function closeGate(){ if(!gateOpen) return; gateOpen = false; $("view-backup").appendChild($("cloudPanel")); $("gate").hidden = true; document.body.style.overflow = "";
-  try { localStorage.setItem("bachat-gate","1"); } catch(e){} cRender(); render(); window.scrollTo(0,0); }
-$("gateSkip").onclick = closeGate;
-function gateMaybeOpen(){ if(!CLOUD.apiKey || cloud.refresh) return; try { if(localStorage.getItem("bachat-gate")) return; } catch(e){} openGate(); }
+  try { localStorage.setItem("bachat-gate","1"); localStorage.removeItem("bachat-locked"); } catch(e){} cRender(); render(); window.scrollTo(0,0); }
+$("gateSkip").onclick = () => { if(isLocked()) return; closeGate(); };
+function gateMaybeOpen(){ if(!CLOUD.apiKey || cloud.refresh) return; if(!isLocked()){ try { if(localStorage.getItem("bachat-gate")) return; } catch(e){} } openGate(); }
 window.__cr = 1;
 (async () => {
   if(cloud.refresh){ if(cloud.stage==="verify"){ cStage = "verify"; $("cVerifyTxt").textContent = `We emailed a confirmation link to ${cloud.email}. Open it (check Spam too), then tap the button below.`; }
@@ -1900,7 +1919,7 @@ function setGreeting(){ const d=new Date(), h=d.getHours();
   const [w,sub] = h>=4&&h<12 ? ["Subah bakhair","Good morning"] : h>=12&&h<16 ? ["Dopahar bakhair","Good afternoon"] : h>=16&&h<20 ? ["Shaam bakhair","Good evening"] : ["Shab bakhair","Good night"];
   $("greetHi").textContent = w; $("greetDate").textContent = sub+" · "+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
 setInterval(setGreeting, 60000);
-const APP_VERSION = "2.0.2";
+const APP_VERSION = "2.0.3";
 $("appVer").textContent = APP_VERSION;
 const verNum = v => String(v).replace(/^v/,"").split(".").map(n=>parseInt(n)||0);
 const newer = (a,b) => { const x=verNum(a), y=verNum(b); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
