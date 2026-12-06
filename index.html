@@ -164,7 +164,7 @@ kbd{font-family:var(--body);font-weight:600;background:var(--bg);border:1px soli
     <div class="dlcard">
       <div class="dlhead"><span class="os">Android</span><span class="meta">Latest version · Free</span></div>
       <p>Download on your Android phone, open the file, and tap <b>Install</b>. If asked, allow your browser to install apps.</p>
-      <a class="dlbtn" href="https://github.com/AbdullahKhan199471/bachat-android/releases/latest/download/Bachat.apk?v=1.9" target="_blank" rel="noopener">Download for Android</a>
+      <a class="dlbtn" href="https://github.com/AbdullahKhan199471/bachat-android/releases/latest/download/Bachat.apk?v=2.0" target="_blank" rel="noopener">Download for Android</a>
     </div>
     <div class="dlcard" id="iosCard">
       <div class="dlhead"><span class="os">iPhone</span><span class="meta">No computer needed · Free</span></div>
@@ -218,11 +218,11 @@ kbd{font-family:var(--body);font-weight:600;background:var(--bg);border:1px soli
         </div>
       </div>
       <div class="step" data-id="s2">
-        <button type="button" aria-expanded="false"><span class="n">2</span><span class="t"><b>Bring in your Hysab Kytab data</b><span>Or start with a blank app</span></span><span class="chev" aria-hidden="true">›</span></button>
+        <button type="button" aria-expanded="false"><span class="n">2</span><span class="t"><b>Sign in or start fresh</b><span>Your saved data comes back by itself</span></span><span class="chev" aria-hidden="true">›</span></button>
         <div class="body" hidden>
-          <ol><li>In Hysab Kytab: Menu → <b>Export</b> → Export All, and save the .xls file to your phone (Files, Downloads or iCloud Drive).</li><li>In Bachat, tap <b>Import my file</b> on the welcome card, or open <kbd>☰</kbd> → <b>Import from Hysab Kytab</b>.</li><li>Pick the file. Bachat shows what it found: accounts, transactions and people.</li><li>Check the numbers, then tap <b>Replace with this data</b>.</li></ol>
-          <p class="note">Your balances will match Hysab Kytab exactly. People you lent to or borrowed from appear under <b>Lent &amp; owed</b>.</p>
-          <p>Not using Hysab Kytab? Tap <b>Start fresh instead</b> twice to clear the sample data, then add your accounts.</p>
+          <ol><li>Open Bachat for the first time. The welcome screen asks you to sign in.</li><li>Type your email and password. New here? Tap <b>Create account</b> and confirm the link we email you.</li><li>Your saved data appears by itself, with nothing to restore by hand.</li></ol>
+          <p class="note">The Home screen always shows when your data was last backed up to the cloud.</p>
+          <p>Brand new to Bachat? Tap <b>Continue without an account</b>, then tap <b>Start fresh instead</b> twice to clear the sample data and add your accounts.</p>
           <button class="mark-done" type="button">Mark as done</button>
         </div>
       </div>
@@ -361,7 +361,6 @@ kbd{font-family:var(--body);font-weight:600;background:var(--bg);border:1px soli
     dacc:["Accounts","Balances, logos, what counts in your total, and adding new accounts."],
     dpeople:["Lent & owed","Money you lent or borrowed, part payments, and who still owes what."],
     drec:["Recurring payments","Bills and salary that repeat. Due items appear on Home."],
-    dimp:["Import from Hysab Kytab","Load your Hysab Kytab export (.xls or .xlsx). Replaces the data in Bachat."],
     dback:["Backup","Copy a backup or a spreadsheet of everything, and restore from a backup."],
     pused:["Budget used","How much of this month's budget you've spent across all categories."],
     psafe:["Safe to spend","What's left in your budget divided by the days left in the month."],
@@ -392,7 +391,7 @@ kbd{font-family:var(--body);font-weight:600;background:var(--bg);border:1px soli
         <div class="chips" data-h="cat"><span class="on">Food &amp; Drink</span><span>Transport</span><span>Grocery</span><span>Mobile</span><span>More</span></div>
         <div class="chips" data-h="acc"><span class="on">Cash</span><span>Bank</span><span>Wallet</span></div>
         <div class="save" data-h="save">Save</div></div>`,
-    menu: head+`<div class="sbody"></div>${dock}<div class="drawer"><div><b>بچت Bachat</b><span data-h="dacc">Accounts</span><span>Budgets</span><span data-h="dpeople">Lent &amp; owed</span><span data-h="drec">Recurring payments</span><span>Categories</span><span data-h="dimp">Import from Hysab Kytab</span><span data-h="dback">Backup</span><span>Settings</span><span>About &amp; help</span></div></div>`,
+    menu: head+`<div class="sbody"></div>${dock}<div class="drawer"><div><b>بچت Bachat</b><span data-h="dacc">Accounts</span><span>Budgets</span><span data-h="dpeople">Lent &amp; owed</span><span data-h="drec">Recurring payments</span><span>Categories</span><span data-h="dback">Backup</span><span>Settings</span><span>About &amp; help</span></div></div>`,
     plan: head+`<div class="sbody"><b style="font-family:var(--display);font-size:15px">Budgets</b>
         <div class="hero"><small>November</small><div class="big" data-h="pused" style="color:#fff;font-size:17px">Rs 31,400 of Rs 45,000</div><div class="bar" style="background:rgba(255,255,255,.2);margin-top:5px"><i style="width:70%;background:#F2C46D"></i></div><div data-h="psafe" style="margin-top:6px;font-size:9px;background:rgba(242,196,109,.18);display:inline-block;padding:2px 7px;border-radius:99px">Safe to spend Rs 1,700 a day</div></div>
         <div class="card" data-h="prow"><div class="r"><span>Food &amp; Drink</span><b>Rs 9,200 / 12,000</b></div><div class="bar"><i style="width:77%"></i></div>

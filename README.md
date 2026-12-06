@@ -7,7 +7,7 @@ Every time this repository changes, GitHub builds the apps automatically (Action
 ## Android
 1. Open **Actions** → latest **Build Bachat APK** run → download **bachat-android-apk** → unzip → `app-release.apk`.
 2. Open the APK on your phone and allow the install.
-3. In the app: ☰ menu → **Import from Hysab Kytab** → pick your export file.
+3. Open the app and sign in with your email and password. Your saved data appears by itself.
 
 Updates install over the top and keep your data. The one exception is moving from version 1.0: back up first, uninstall 1.0, then install.
 
@@ -37,7 +37,7 @@ match /backups/{uid} {
 ```
 
 ## Moving your data
-In the old app: Settings → Backup → copy. In the new app: Backup → paste → Restore. Or simply import your Hysab Kytab file again.
+In the old app: Settings → Backup → copy. In the new app: Backup → paste → Restore.
 
 ## Copyright
 Copyright © 2026 Abdullah Khan. All rights reserved. You may install Bachat for personal use; copying, modifying or redistributing it is not permitted without written permission. See [LICENSE](LICENSE).

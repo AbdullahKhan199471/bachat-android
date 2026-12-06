@@ -223,6 +223,14 @@ form.add label.inl{flex-direction:row;align-items:center;gap:8px;font-weight:500
 .mono{font:800 12px var(--head);letter-spacing:-.4px;line-height:1}.mono.m4{font-size:10px}.cdot .mono{font-size:7px}.cdot .mono.m4{font-size:5.5px}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px 8px;margin:10px 0}.bgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:4px;font:600 11px var(--body);color:var(--ink);cursor:pointer;text-align:center}.bgrid .ico{width:48px;height:48px}
 .rccode{font:800 22px/1.3 var(--head);letter-spacing:1.5px;text-align:center;padding:14px 8px;margin:6px 0;border-radius:12px;background:var(--bg2,rgba(127,127,127,.12));user-select:all;word-break:break-all}
+@keyframes ok{}
+.cloudchip{display:block;width:100%;text-align:left;border:0;border-radius:12px;padding:9px 12px;font:600 13px/1.3 var(--body);margin:0 0 10px;cursor:pointer;color:var(--ink)}
+.cloudchip::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--accent)}
+.cloudchip.ok{background:var(--accent-soft)}.cloudchip.warn{background:var(--warn-soft)}.cloudchip.warn::before{background:var(--warn)}
+.gate{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gate-in{max-width:520px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.gate-logo{width:64px;height:64px;border-radius:18px;background:var(--accent);color:#fff;display:grid;place-items:center;font:800 40px/1 var(--display)}
+.gate h1{font:800 26px/1.15 var(--display);margin:10px 0 6px}.gate .ur{font-family:'Noto Nastaliq Urdu',serif;color:var(--accent);margin-left:6px}
 details.addbox summary{cursor:pointer;font-weight:700;color:var(--accent);list-style:none;padding:6px 0}
 details.addbox summary::-webkit-details-marker{display:none}
 details.addbox[open] summary{margin-bottom:10px}
@@ -342,6 +350,7 @@ details.addbox[open] summary{margin-bottom:10px}
       <div><b id="updTitle">A new version of Bachat is ready</b><p id="updText">Download it and install over this one. Your data stays.</p></div>
       <a class="btn" id="updBtn" href="https://github.com/AbdullahKhan199471/bachat-android/releases/latest/download/Bachat.apk">Download update</a>
     </div>
+    <button class="cloudchip" id="cloudChip" type="button" data-go="backup" hidden></button>
     <div class="greet"><b id="greetHi">Assalam o Alaikum</b><span id="greetDate"></span></div>
     <div class="panel hero">
       <div class="hero-top"><span class="label">Total balance <small class="netsub">after what you owe &amp; are owed</small></span><button class="eye" id="eyeBtn" type="button" aria-label="Hide balances" aria-pressed="false"></button></div>
@@ -363,9 +372,9 @@ details.addbox[open] summary{margin-bottom:10px}
       <button type="button" data-go="recurring"><span class="qi" style="color:var(--c3)" data-ic="rec"></span>Recurring</button>
     </div>
     <div class="panel welcome" id="welcome" hidden>
-      <span class="wico" data-ic="upload"></span>
-      <div class="mid"><h2>Bring in your Hysab Kytab data</h2><p class="sub">You're looking at sample data. Import your Hysab Kytab export to see your own accounts, balances and history.</p></div>
-      <div class="actions"><button class="btn" type="button" data-go="import" data-autopick="1">Import my file</button><button class="btn line" type="button" id="freshBtn">Start fresh instead</button></div>
+      <span class="wico" data-ic="cloud"></span>
+      <div class="mid"><h2>This is sample data</h2><p class="sub">Sign in to bring back your saved data from the cloud, or start fresh with your own accounts.</p></div>
+      <div class="actions"><button class="btn" type="button" id="welcomeSignin">Sign in</button><button class="btn line" type="button" id="freshBtn">Start fresh instead</button></div>
     </div>
     <div class="panel">
       <div class="panel-head"><h2>Accounts</h2><button class="btn ghost sm" data-go="accounts" type="button">Manage</button></div>
@@ -575,24 +584,7 @@ details.addbox[open] summary{margin-bottom:10px}
     </div>
   </section>
 
-  <!-- IMPORT -->
-  <section class="view" id="view-import" hidden>
-    <div class="subhead"><button class="back" type="button" data-back aria-label="Back" data-ic="back"></button><h1>Import from Hysab Kytab</h1></div>
-    <div class="panel">
-      <ol class="steps">
-        <li>In Hysab Kytab, open <b>Settings → Export &amp; Share</b>.</li>
-        <li>Save the Excel file to your phone (Downloads or Files).</li>
-        <li>Tap the button below and pick that file.</li>
-      </ol>
-      <button class="btn full" id="hkPick" type="button">Choose Hysab Kytab file</button>
-      <input type="file" id="hkFile" accept=".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Hysab Kytab export file" hidden>
-      <input type="file" id="accPicFile" accept="image/*" aria-label="Account logo image" hidden>
-      <p class="hint" id="hkHint"></p>
-      <div id="hkPreview"></div>
-      <button class="btn danger full" id="hkConfirm" type="button" hidden style="margin-top:10px">Replace my data with this import</button>
-      <p class="note">Brings in your accounts, categories, lent and owed balances, and full history. Balances match Hysab Kytab exactly. The file is read on this phone and never uploaded.</p>
-    </div>
-  </section>
+  <input type="file" id="accPicFile" accept="image/*" aria-label="Account logo image" hidden>
 
   <!-- BACKUP -->
   <section class="view" id="view-backup" hidden>
@@ -687,7 +679,6 @@ details.addbox[open] summary{margin-bottom:10px}
     <div class="panel faq">
       <details><summary>How do I add a transaction?</summary><p>Tap the gold + at the bottom. Type the amount and a description, pick a category, and tap Add.</p></details>
       <details><summary>How do I change or delete one?</summary><p>Tap the transaction in any list. You can edit it, or tap Delete twice. After deleting you have 5 seconds to tap Undo.</p></details>
-      <details><summary>How do I bring in my Hysab Kytab data?</summary><p>Open the menu (☰) and choose Import from Hysab Kytab, then follow the three steps.</p></details>
       <details><summary>How do I keep my data safe?</summary><p>Open the menu and choose Backup &amp; export, then Copy backup. Paste it into a note or email. Uninstalling the app deletes your data.</p></details>
       <details><summary>Where are budgets, recurring bills and money I lent?</summary><p>All of them are in the menu (☰) at the top left. Budgets, lent &amp; owed and upcoming bills also show on the Home screen.</p></details>
     </div>
@@ -713,13 +704,22 @@ details.addbox[open] summary{margin-bottom:10px}
     <button type="button" data-go="cats"><span data-ic="grid"></span>Categories</button>
   </div>
   <div class="dgroup">
-    <button type="button" data-go="import"><span data-ic="upload"></span>Import from Hysab Kytab</button>
     <button type="button" data-go="backup"><span data-ic="save"></span>Backup &amp; export</button>
     <button type="button" data-go="prefs"><span data-ic="gear"></span>Settings</button>
     <button type="button" data-go="about"><span data-ic="info"></span>About &amp; help</button>
   </div>
 </aside>
 
+<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-label="Welcome to Bachat">
+  <div class="gate-in">
+    <div><div class="gate-logo" aria-hidden="true">ب</div>
+    <h1>Welcome to Bachat<span class="ur">بچت</span></h1>
+    <p class="sub">Sign in to bring your data back from the cloud. New here? Create an account to keep your data safe if you lose or change your phone.</p></div>
+    <div id="gateSlot"></div>
+    <button class="btn line full" type="button" id="gateSkip">Continue without an account</button>
+    <p class="note">You can sign in any time from ☰ → Backup.</p>
+  </div>
+</div>
 <div class="scrim" id="bankScrim" hidden></div>
 <div class="sheet" id="bankSheet" role="dialog" aria-modal="true" aria-label="Choose an icon" hidden>
   <div class="grab"></div>
@@ -752,8 +752,6 @@ details.addbox[open] summary{margin-bottom:10px}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="capacitor.js"></script>
-<script src="xlsx.full.min.js"></script>
 <script>
 /* ---------- category defaults ---------- */
 const PAL = ["--c1","--c2","--c3","--c4","--c5","--c6","--c7","--c8","--c9"];
@@ -829,7 +827,7 @@ const IC = {
   menu:"M4 7h16M4 12h16M4 17h10", back:"M15 5l-7 7 7 7", home:"M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10",
   list:"M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", flag:"M5 21V4M5 4h11l-2 4 2 4H5", chart:"M4 20V10M10 20V4M16 20v-7M22 20H2",
   pie:"M12 3v9h9A9 9 0 1 1 12 3zM15 3.5A9 9 0 0 1 20.5 9H15z", grid:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
-  upload:"M12 16V4M7 9l5-5 5 5M4 16v4h16v-4", save:"M12 4v12M7 11l5 5 5-5M4 20h16",
+  upload:"M12 16V4M7 9l5-5 5 5M4 16v4h16v-4", cloud:"M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5 4.5 4.5 0 0 1 17 18z", save:"M12 4v12M7 11l5 5 5-5M4 20h16",
   gear:"M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1",
   info:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5h.01",
   eye:"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
@@ -924,11 +922,12 @@ const recLbl = r => isMonthly(r) ? `Monthly on the ${ordinal(r.day)}` : r.freq==
 
 /* ---------- lent & owed ledger ---------- */
 const r2 = n => Math.round(n*100)/100;
-const KIND = {lent:{s:1,t:"lend"}, paid:{s:1,t:"payback"}, owed:{s:1,t:null}, borrowed:{s:-1,t:"borrow"}, got:{s:-1,t:"repay"}, writeoff:{s:-1,t:"out"}, open:{s:0,t:null}};
+const KIND = {lent:{s:1,t:"lend"}, paid:{s:1,t:"out"}, owed:{s:1,t:null}, borrowed:{s:-1,t:"borrow"}, got:{s:-1,t:"repay"}, writeoff:{s:-1,t:"out"}, open:{s:0,t:null}};
 const KIND_LBL = {lent:"Lent",paid:"I paid back",owed:"Owed to me",borrowed:"Borrowed",got:"They paid me",writeoff:"Written off",open:"Opening balance"};
 const pBal = p => r2(p.entries.reduce((a,e)=>a+e.v,0));
 function ledgerTotals(){ let owedMe=0, iOwe=0; for(const p of S.people){ const b=pBal(p); if(b>0.004) owedMe+=b; else if(b<-0.004) iOwe-=b; } return {owedMe:r2(owedMe), iOwe:r2(iOwe)}; }
 const findPerson = n => { const k=String(n||"").trim().toLowerCase(); return S.people.find(p=>p.n.toLowerCase()===k); };
+function ensureLoanCat(X=S){ if(!X.cats.loanpaid) X.cats.loanpaid={n:"Loan repaid",t:"out",c:"--c9",k:["loan repaid","installment","emi"]}; }
 function addEntry({who,k,a,acc,date,note,asIncome}){
   let p = findPerson(who);
   if(!p){ p = {id:S.nextId++, n:who.trim(), entries:[]}; S.people.push(p); }
@@ -938,6 +937,7 @@ function addEntry({who,k,a,acc,date,note,asIncome}){
     const d = {lent:`Lent to ${p.n}`, borrowed:`Borrowed from ${p.n}`, got:`${p.n} paid back`, paid:`Paid back ${p.n}`, writeoff:`Bad debt — ${p.n}`}[k];
     const t = {id:S.nextId++, d, a, c:"debt", t:K.t, acc, date, p:p.id};
     if(k==="got" && asIncome){ t.t="in"; t.c=incCats()[0]||"income"; t.d=`${note||"Payment"} — ${p.n}`; }
+    if(k==="paid"){ t.c="loanpaid"; ensureLoanCat(); }
     if(k==="writeoff"){ t.c="baddebt"; t.noBal=true; }
     S.txns.push(t); e.txn = t.id;
   }
@@ -1024,6 +1024,7 @@ function migrate(S){
   S.nextId = S.txns.reduce((m,t)=>Math.max(m,(t.id||0)+1), Math.max(S.nextId||1,10));
   S.people.forEach(p=>p.entries.forEach(e=>{ S.nextId=Math.max(S.nextId,(e.id||0)+1); })); S.people.forEach(p=>{ S.nextId=Math.max(S.nextId,(p.id||0)+1); });
   if(S.debts.length) debtsToPeople(S);
+  if(S.txns.some(t=>t.t==="payback")){ ensureLoanCat(S); S.txns.forEach(t=>{ if(t.t==="payback"){ t.t="out"; t.c="loanpaid"; } }); }
   S.v = 3; return S;
 }
 
@@ -1034,7 +1035,7 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
 if(!S || !Array.isArray(S.txns) || !Array.isArray(S.accounts)) S = sample(); else S = migrate(S);
 const posted = runRecurring(S);
-function save(){ histMap = null; usageCache = null; syncLedger(); if(window.__cr) cSchedule(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) { toast("Couldn't save in this browser. Copy a backup from Settings."); } }
+function save(){ histMap = null; usageCache = null; syncLedger(); if(window.__cr){ if(cloud.refresh && cKey){ cloud.dirty = true; cSave(); } cSchedule(); } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) { toast("Couldn't save in this browser. Copy a backup from Settings."); } }
 save();
 
 let curPerson = null, insMode = "out", prevMain = "home", selYM = thisYM, manageAcc = false, txType = "out", debtKind = "lent", manualCat = false, pendingWO = null, txLimit = 60, showAllBudgets = false, curView = "home";
@@ -1148,7 +1149,7 @@ function closeSheet(){ $("scrim").hidden = true; $("sheet").hidden = true; docum
 
 /* ---------- render ---------- */
 function render(){
-  spendCache.clear();
+  spendCache.clear(); if(window.__cr) cChip();
   $("monthLabel").textContent = ymLabel(selYM);
   $("mNext").disabled = selYM >= thisYM;
   const mt = monthTx(selYM), inc = sumT(mt,"in"), exp = sumT(mt,"out"), bal = balances();
@@ -1188,7 +1189,7 @@ function render(){
     }).join("") || `<div class="empty">No accounts yet. Add one below.</div>`;
   }
   // welcome
-  $("welcome").hidden = !(S.sample || (S.accounts.some(a=>a.n==="Meezan Bank") && S.txns.some(t=>t.d==="Freelance logo project")));
+  $("welcome").hidden = !S.sample;
   const sb = spendBy(selYM);
   { const ec = expCats().filter(k=>S.budgets[k]).map(k=>({k,lim:S.budgets[k],sp:sb[k]||0})).sort((x,y)=>y.sp/y.lim-x.sp/x.lim).slice(0,3);
     $("homeBudgets").innerHTML = ec.map(({k,lim,sp})=>{ const st=status(sp,lim);
@@ -1558,7 +1559,7 @@ document.addEventListener("click", e => {
   else if(ds.accfilter){ $("filterAcc").value = ds.accfilter; $("filterCat").value = "all"; txLimit = 60; show("txns"); }
   else if(ds.addgoal){ const v=Number($("add-"+ds.addgoal).value); if(v>0){ const g=S.goals.find(g=>g.id==ds.addgoal); g.saved+=v; save(); render(); toast(`${rs(v)} added to ${g.n}`); } }
   else if(ds.delgoal){ const gi = S.goals.findIndex(g=>g.id==ds.delgoal), gg = S.goals[gi]; S.goals.splice(gi,1); save(); render(); toast("Goal removed", () => { S.goals.splice(gi,0,gg); save(); render(); }); }
-  else if(ds.go){ show(ds.go); if(ds.autopick) setTimeout(pickImport, 150); }
+  else if(ds.go){ show(ds.go); }
   else if(el.hasAttribute("data-back")){ if(curView==="people" && curPerson!=null){ curPerson=null; pendingWO=null; renderDebts(); window.scrollTo(0,0); } else show(prevMain); }
   else if(ds.ins){ insMode = ds.ins; render(); }
   else if(ds.bdcat){ if(insMode){ $("filterCat").value = ds.bdcat; $("filterAcc").value = "all"; txLimit = 60; show("txns"); } }
@@ -1684,6 +1685,7 @@ function replaceState(n, msg){ ["fAcc","fTo","rAcc","dAcc"].forEach(id=>$(id).in
 $("restoreConfirm").onclick = () => { replaceState(pendingRestore,"Backup restored"); $("restoreConfirm").hidden = true; $("backupText").value = ""; $("backupHint").textContent = "Backup restored."; };
 $("resetBtn").onclick = () => { $("resetConfirm").hidden = false; };
 $("resetConfirm").onclick = () => { $("resetConfirm").hidden = true; replaceState(sample(S.settings),"Sample data loaded"); };
+$("welcomeSignin").onclick = () => openGate();
 $("freshBtn").onclick = e => { const btn=e.currentTarget;
   if(!btn.dataset.armed){ btn.dataset.armed="1"; btn.textContent="Tap again to remove sample data"; btn.classList.replace("line","danger");
     setTimeout(()=>{ if(btn.dataset.armed){ delete btn.dataset.armed; btn.textContent="Start fresh instead"; btn.classList.replace("danger","line"); } },5000); return; }
@@ -1700,7 +1702,7 @@ const CLOUD = window.BACHAT_CLOUD || {apiKey:"AIzaSyBEu0Aglj9HuQymNuazQQ3WrgV9G1
 const CK = "bachat-cloud";
 let cloud = {}; try { cloud = JSON.parse(localStorage.getItem(CK)||"{}")||{}; } catch(e) {}
 const cSave = () => { try { localStorage.setItem(CK, JSON.stringify(cloud)); } catch(e) {} };
-let cKey = null, cTimer = null, cBusy = false, cStage = "out", cPw = null, cPend = null, cState = null, cCloudDoc = null;
+let gateOpen = false, cKey = null, cTimer = null, cBusy = false, cStage = "out", cPw = null, cPend = null, cState = null, cCloudDoc = null;
 const b64e = u => { let t=""; for(let i=0;i<u.length;i+=0x8000) t+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(t); };
 const b64d = t => Uint8Array.from(atob(t), c=>c.charCodeAt(0));
 async function pipe(u8, Ctor, fmt){ const st = new Ctor(fmt), w = st.writable.getWriter(); w.write(u8); w.close(); return new Uint8Array(await new Response(st.readable).arrayBuffer()); }
@@ -1769,10 +1771,10 @@ function cRender(){
   for(const k in show) $(show[k]).hidden = cStage!==k;
   $("cTop").hidden = cStage==="out"; $("cIntro").hidden = cStage!=="out";
   $("cWho").textContent = cloud.email||"";
-  $("cStatus").textContent = cStage==="in" ? (cloud.last ? "Last backup "+fmtT(cloud.last) : "Not backed up yet") : "";
+  $("cStatus").textContent = cStage==="in" ? (cloud.last ? (cloud.dirty ? "Last backup "+fmtT(cloud.last)+" · newer changes not saved yet" : "Backed up · "+fmtT(cloud.last)+" · up to date") : "Not backed up yet") : "";
   $("cAuto").setAttribute("aria-checked", !!cloud.auto);
 }
-function cGo(stage, msg, err){ cStage = stage; cRender(); cMsg(msg, err); }
+function cGo(stage, msg, err){ cStage = stage; cRender(); cMsg(msg, err); if(stage==="in" && gateOpen) closeGate(); cChip(); }
 
 async function cAuth(kind){
   cMsg("Please wait…");
@@ -1814,14 +1816,14 @@ async function cUnlocked(raw, ex){
 }
 function cApply(){
   try { localStorage.setItem("bachat-pre-restore", JSON.stringify(S)); } catch(e){}
-  replaceState(cState.state, "Restored from the cloud"); cloud.last = cState.at; cloud.has = true; cSave(); cState = null; cGo("in", "Signed in. Your data is back."); }
+  const at = cState.at, n = cState.state.txns.length; replaceState(cState.state, "Restored from the cloud"); cloud.last = at; cloud.dirty = false; cloud.has = true; cSave(); cState = null; cGo("in", "Signed in. Your data is back."); toast(`Restored your backup from ${fmtT(at)} (${n} transactions)`); }
 $("cUseCloud").onclick = () => { if(cState) cApply(); };
 $("cKeepPhone").onclick = async () => { cState = null; cGo("in"); await cPush(false, true); };
 $("cRcCopy").onclick = async () => { try { await navigator.clipboard.writeText(cPend.rc); cMsg("Code copied."); } catch(e){ cMsg("Select the code and copy it.", true); } };
 $("cRcGo").onclick = async () => {
   if(!$("cRcOk").checked){ cMsg("Tick the box once the code is saved.", true); return; }
   try {
-    if(cPend.first){ cKey = await importDK(cPend.raw); await idbPut(cKey); cloud.last = await fsPut({blob:await sealState(), keys:cPend.keys}); cloud.has = true; cloud.auto = true; }
+    if(cPend.first){ cKey = await importDK(cPend.raw); await idbPut(cKey); cloud.last = await fsPut({blob:await sealState(), keys:cPend.keys}); cloud.has = true; cloud.auto = true; cloud.dirty = false; }
     else { await fsPut({keys:cPend.keys}); }
     cSave(); cPend = null; cGo("in", "Done. Your data is backed up and locked."); toast("Cloud backup is on");
   } catch(e){ cMsg(e.message, true); }
@@ -1838,14 +1840,14 @@ $("cNewRc").onclick = async () => { try { const ex = await fsGet(), keys = JSON.
   keys.rc = await wrapRaw(raw, normRc(rc)); cPend = {raw, rc, keys:JSON.stringify(keys), first:false}; cShowRc("This is your new recovery code. The old one no longer works."); } catch(e){ cMsg(e.message, true); } };
 
 async function cPush(auto, force){
-  if(cBusy || !cKey) return; cBusy = true;
+  if(cBusy || !cKey) return; cBusy = true; cloud.dirty = false;
   try {
     const ex = await fsGet();
     if(ex && cloud.last && ex.at > cloud.last && !force){ if(auto){ cMsg("Your cloud copy changed on another device. Open Cloud backup to choose what to keep.", true); cloud.auto = false; cSave(); cRender(); } else { cCloudDoc = ex; const st = await openState(ex.blob, cKey); cState = {state:st, at:ex.at}; $("cChoiceTxt").textContent = `Another device saved a newer backup (${fmtT(ex.at)}, ${st.txns.length} transactions). This phone has ${S.txns.length}. Which one do you want to keep?`; cGo("choice"); } return; }
-    cloud.last = await fsPut({blob:await sealState()}); cloud.has = true; cSave(); cRender();
+    cloud.last = await fsPut({blob:await sealState()}); cloud.has = true; cSave(); cRender(); cChip();
     if(!auto) cMsg("Backed up and locked.");
-  } catch(e){ if(!auto) cMsg(e.message, true); }
-  finally { cBusy = false; }
+  } catch(e){ cloud.dirty = true; cSave(); if(!auto) cMsg(e.message, true); }
+  finally { cBusy = false; cChip(); }
 }
 function cSchedule(){ if(!CLOUD.apiKey || !cloud.refresh || !cloud.auto || !cKey || !cloud.last || cStage!=="in") return; clearTimeout(cTimer); cTimer = setTimeout(()=>cPush(true), 20000); }
 
@@ -1864,105 +1866,36 @@ $("cDelete").onclick = async e => { const b = e.currentTarget;
   if(!b.dataset.armed){ b.dataset.armed = "1"; b.textContent = "Tap again to delete the cloud copy"; setTimeout(()=>{ delete b.dataset.armed; b.textContent = "Delete my cloud copy"; }, 5000); return; }
   delete b.dataset.armed; b.textContent = "Delete my cloud copy";
   try { const t = await cToken(); await jf(docUrl(), {method:"DELETE", headers:{Authorization:"Bearer "+t}}).catch(()=>{}); cloud = {email:cloud.email, uid:cloud.uid, refresh:cloud.refresh, id:cloud.id, exp:cloud.exp}; cKey = null; await idbDel(); cSave(); cPw = null; cGo("out", "Cloud copy deleted. Your data on this phone is untouched. Sign in again to start a new backup."); cloud = {}; cSave(); } catch(err){ cMsg(err.message, true); } };
+
+function cChip(){
+  const c = $("cloudChip"); if(!c || !window.__cr) return;
+  let t = "", k = "";
+  if(CLOUD.apiKey && cloud.refresh && cKey){
+    if(!cloud.last){ t = "Cloud backup not started. Tap to finish setting it up"; k = "warn"; }
+    else if(!cloud.auto){ t = "Auto-backup is off · last backup "+fmtT(cloud.last); k = "warn"; }
+    else if(cloud.dirty){ t = "Backing up your latest changes… · last backup "+fmtT(cloud.last); k = "ok"; }
+    else { t = "Backed up to the cloud · "+fmtT(cloud.last); k = "ok"; }
+  } else if(CLOUD.apiKey && !S.sample && S.txns.length){ t = "Not backed up. Tap to sign in and protect your data"; k = "warn"; }
+  c.hidden = !t; c.textContent = t; c.className = "cloudchip "+k;
+}
+function openGate(){ gateOpen = true; $("gateSlot").appendChild($("cloudPanel")); $("cloudPanel").hidden = false; $("gate").hidden = false; document.body.style.overflow = "hidden"; cRender(); }
+function closeGate(){ if(!gateOpen) return; gateOpen = false; $("view-backup").appendChild($("cloudPanel")); $("gate").hidden = true; document.body.style.overflow = "";
+  try { localStorage.setItem("bachat-gate","1"); } catch(e){} cRender(); render(); window.scrollTo(0,0); }
+$("gateSkip").onclick = closeGate;
+function gateMaybeOpen(){ if(!CLOUD.apiKey || cloud.refresh) return; try { if(localStorage.getItem("bachat-gate")) return; } catch(e){} openGate(); }
 window.__cr = 1;
 (async () => {
   if(cloud.refresh){ if(cloud.stage==="verify"){ cStage = "verify"; $("cVerifyTxt").textContent = `We emailed a confirmation link to ${cloud.email}. Open it (check Spam too), then tap the button below.`; }
     else { const k = await idbGet(); if(k){ cKey = k; cStage = "in"; } else { cloud = {}; cSave(); } } }
-  cRender();
+  cRender(); cChip(); gateMaybeOpen();
 })();
 
-/* ---------- Hysab Kytab import ---------- */
-const REAL_RE = /cash|bank|wallet|saving|jazz|easypaisa|ltd|invest|securities|fund|meezan|hbl|ubl|mcb|alfalah|habib|islamic|sadapay|nayapay|pay$/i;
-function accTypeFor(n){ return /cash/i.test(n)?"cash" : /saving/i.test(n)?"savings" : /ltd|invest|securities|fund|stock/i.test(n)?"invest" : /pay|jazz|easypaisa|wallet/i.test(n)?"wallet" : "bank"; }
-function hkDate(v){
-  if(typeof v==="number"){ const d = XLSX.SSF.parse_date_code(v); return `${d.y}-${pad(d.m)}-${pad(d.d)}`; }
-  const m = String(v).trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
-  return m ? `${m[3]}-${pad(m[2])}-${pad(m[1])}` : null;
-}
-function hkImport(sheets){
-  const A = sheets.ACTIVITIES||[], AC = sheets.ACCOUNT||[], CA = sheets.CATEGORY||[];
-  if(!A.length || !AC.length) throw new Error("This file doesn't have the ACTIVITIES and ACCOUNT sheets from a Hysab Kytab export.");
-  const N = emptyState(S.settings); N.cats = {}; N.accounts = []; N.nextId = 10;
-  // categories
-  const catKey = {}; let ci = 0;
-  CA.forEach(r=>{ const n = String(r["Title"]||"").trim(); if(!n) return;
-    const lc = n.toLowerCase(), t = /income/i.test(r["Category Type"]) ? "in" : "out";
-    let k = "hk_"+lc.replace(/[^a-z0-9]+/g,"_"); while(N.cats[k]) k+="_";
-    N.cats[k] = {n,t,c:PAL[ci++%PAL.length],k:NAME_KW[lc]||[lc]}; if(NAME_PEER[lc]) N.cats[k].peer = NAME_PEER[lc];
-    catKey[t+"|"+lc] = k; });
-  const catFor = (name,t) => { const lc = String(name||"").trim().toLowerCase();
-    if(catKey[t+"|"+lc]) return catKey[t+"|"+lc];
-    if(!lc || lc==="no category"){ const fb = t==="in"?"hk_other_income":"hk_other_expenses"; if(N.cats[fb]) return fb; }
-    let k = "hk_"+(t==="in"?"i_":"")+(lc||"uncategorised").replace(/[^a-z0-9]+/g,"_"); if(!N.cats[k]) N.cats[k] = {n:name||(t==="in"?"Other income":"Other"),t,c:PAL[ci++%PAL.length],k:[]};
-    catKey[t+"|"+lc] = k; return k; };
-  addSys(N.cats);
-  // accounts & people
-  const real = {}, people = [];
-  AC.forEach(r=>{ const n = String(r["Title"]||"").trim(); if(!n) return; const close = Number(r["Closing Balance"])||0;
-    if(REAL_RE.test(n)){ const type = accTypeFor(n); const a = {id:N.accounts.length+1, n, type, opening:0, ex:type==="savings"||type==="invest", close}; N.accounts.push(a); real[n.toLowerCase()] = a; }
-    else people.push({n, close}); });
-  const R = n => real[String(n||"").trim().toLowerCase()];
-  // activities
-  const rows = A.map(r=>({type:String(r["Voucher Type"]||"").trim(), date:hkDate(r["Voucher Date"]), amt:Number(r["Voucher Amount"])||0,
-    d:String(r["Description"]??"").trim(), cat:r["Category Name"], acc:String(r["Account Name"]||"").trim()})).filter(r=>r.date && r.amt);
-  const lastSeen = {};
-  for(let i=0;i<rows.length;i++){
-    const r = rows[i], a = R(r.acc);
-    lastSeen[r.acc.toLowerCase()] = r.date;
-    if(r.type==="Expense" || r.type==="Income"){
-      const t = r.amt<0 ? "out" : "in";
-      const tx = {id:N.nextId++, d:r.d, a:Math.abs(r.amt), c:catFor(r.cat,t), t, acc:a?a.id:null, date:r.date};
-      if(!a) tx.an = r.acc;
-      N.txns.push(tx); continue;
-    }
-    if(r.type==="Transfer"){
-      const n = rows[i+1];
-      if(n && n.type==="Transfer" && n.date===r.date && Math.abs(n.amt + r.amt) < 0.01){
-        i++; lastSeen[n.acc.toLowerCase()] = n.date;
-        const from = r.amt<0 ? r : n, to = r.amt<0 ? n : r, fa = R(from.acc), ta = R(to.acc), amt = Math.abs(r.amt), d = r.d || n.d;
-        if(fa && ta) N.txns.push({id:N.nextId++, d:d||`${fa.n} to ${ta.n}`, a:amt, c:"xfer", t:"xfer", acc:fa.id, to:ta.id, date:r.date});
-        else if(fa){ const tx = {id:N.nextId++, d:d||`To ${to.acc}`, a:amt, c:REAL_RE.test(to.acc)?"xfer":"debt", t:REAL_RE.test(to.acc)?"adjout":"lend", acc:fa.id, date:r.date}; if(tx.t==="lend") tx.pn = to.acc.trim(); N.txns.push(tx); }
-        else if(ta){ const tx = {id:N.nextId++, d:d||`From ${from.acc}`, a:amt, c:REAL_RE.test(from.acc)?"xfer":"debt", t:REAL_RE.test(from.acc)?"adjin":"borrow", acc:ta.id, date:r.date}; if(tx.t==="borrow") tx.pn = from.acc.trim(); N.txns.push(tx); }
-        continue;
-      }
-      if(a) N.txns.push({id:N.nextId++, d:r.d||"Balance adjustment", a:Math.abs(r.amt), c:"xfer", t:r.amt<0?"adjout":"adjin", acc:a.id, date:r.date});
-    }
-  }
-  // set openings so balances equal closing balances
-  const b = {}; N.accounts.forEach(a=>b[a.id]=0);
-  N.txns.forEach(t=>{ if(t.acc!=null && b[t.acc]!==undefined) b[t.acc] += t.t==="xfer" ? -t.a : (SIGN[t.t]||0)*t.a; if(t.t==="xfer" && b[t.to]!==undefined) b[t.to] += t.a; });
-  N.accounts.forEach(a=>{ a.opening = Math.round((a.close - b[a.id])*100)/100; delete a.close; });
-  // people → one ledger each, rebuilt from their transfers, closing on the exported balance
-  N.people = [];
-  const byP = {}; N.txns.forEach(t=>{ if(t.pn){ (byP[t.pn.toLowerCase()] ||= []).push(t); } });
-  const closeOf = {}; people.forEach(p=>closeOf[p.n.toLowerCase()] = {n:p.n, close:p.close});
-  const names = new Set(Object.keys(closeOf).filter(k=>byP[k] || Math.abs(closeOf[k].close)>=1));
-  N.txns.forEach(t=>{ if(t.pn && !closeOf[t.pn.toLowerCase()]) delete t.pn; });
-  names.forEach(key=>{
-    const info = closeOf[key], ts = (byP[key]||[]).sort((x,y)=>x.date.localeCompare(y.date)||x.id-y.id);
-    const nm = info ? info.n : ts[0].pn, P = {id:N.nextId++, n:nm, entries:[]}; let run = 0;
-    ts.forEach(t=>{
-      const v = t.t==="lend" ? t.a : -t.a, k = v>0 ? (run<-0.004?"paid":"lent") : (run>0.004?"got":"borrowed");
-      if(k==="paid") t.t="payback"; else if(k==="got") t.t="repay";
-      t.p = P.id; delete t.pn;
-      P.entries.push({id:N.nextId++, date:t.date, k, v:r2(v), acc:t.acc, note:t.d && !/^(To|From) /.test(t.d) ? t.d : "", txn:t.id}); run = r2(run+v);
-    });
-    const target = info ? r2(info.close) : run, gap = r2(target-run);
-    if(Math.abs(gap)>=0.01) P.entries.push({id:N.nextId++, date:lastSeen[key]||todayStr, k:"open", v:gap, note:"Balance from Hysab Kytab"});
-    if(P.entries.length) N.people.push(P);
-  });
-  if(!N.accounts.length) N.accounts.push({id:1,n:"Cash",type:"cash",opening:0,ex:false});
-  const dates = N.txns.map(t=>t.date).sort();
-  return {state:N, info:{acc:N.accounts.length, people:N.people.filter(p=>Math.abs(pBal(p))>=1).length, tx:N.txns.length, cats:Object.keys(N.cats).filter(k=>!N.cats[k].sys).length, from:dates[0], to:dates[dates.length-1]}};
-}
-let pendingImport = null;
 const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-function b64ToBuf(b64){ const bin = atob(b64.replace(/^data:[^,]*,/, "")); const u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u.buffer; }
 function setGreeting(){ const d=new Date(), h=d.getHours();
   const [w,sub] = h>=4&&h<12 ? ["Subah bakhair","Good morning"] : h>=12&&h<16 ? ["Dopahar bakhair","Good afternoon"] : h>=16&&h<20 ? ["Shaam bakhair","Good evening"] : ["Shab bakhair","Good night"];
   $("greetHi").textContent = w; $("greetDate").textContent = sub+" · "+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
 setInterval(setGreeting, 60000);
-const APP_VERSION = "1.9";
+const APP_VERSION = "2.0";
 $("appVer").textContent = APP_VERSION;
 const verNum = v => String(v).replace(/^v/,"").split(".").map(n=>parseInt(n)||0);
 const newer = (a,b) => { const x=verNum(a), y=verNum(b); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
@@ -1997,60 +1930,10 @@ async function pickAccPic(id){ picFor=id;
       await setAccLogo(`data:${f.mimeType||"image/png"};base64,${f.data}`); } catch(e){ if(!/cancel/i.test(String(e&&e.message))) toast("Couldn't open your photos"); } }
   else $("accPicFile").click(); }
 $("accPicFile").onchange = e => { const f=e.target.files[0]; e.target.value=""; if(!f) return; const r=new FileReader(); r.onload=()=>setAccLogo(r.result); r.readAsDataURL(f); };
-async function pickImport(){
-  if(isNative()){
-    try {
-      const FP = window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin("FilePicker") : window.Capacitor.Plugins.FilePicker;
-      $("hkHint").className = "hint"; $("hkHint").textContent = "Opening your files…";
-      const res = await FP.pickFiles({limit:1, readData:true});
-      const f = res && res.files && res.files[0];
-      if(!f){ $("hkHint").textContent = ""; return; }
-      if(!f.data) throw new Error("Bachat couldn't read that file. Save it to Downloads and try again.");
-      await importBuffer(b64ToBuf(f.data), f.name || "file");
-    } catch(err){
-      if(/cancel/i.test(String(err && (err.message||err)))){ $("hkHint").textContent = ""; return; }
-      $("hkHint").className = "hint err"; $("hkHint").textContent = (err && err.message) || "Couldn't open the file picker.";
-    }
-  } else $("hkFile").click();
-}
-$("hkPick").onclick = pickImport;
-$("hkFile").addEventListener("change", async e => {
-  const f = e.target.files[0]; if(!f) return;
-  let buf = null;
-  try { buf = await f.arrayBuffer(); } catch(err) {}
-  if(!buf || !buf.byteLength) buf = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(new ArrayBuffer(0)); r.readAsArrayBuffer(f); });
-  await importBuffer(buf, f.name);
-});
-async function importBuffer(buf, name){
-  $("hkConfirm").hidden = true; $("hkPreview").innerHTML = ""; $("hkHint").className = "hint"; $("hkHint").textContent = "Reading file…";
-  try {
-    if(typeof XLSX==="undefined") throw new Error("The spreadsheet reader didn't load. Check your connection and reload the page.");
-    if(!buf || !buf.byteLength) throw new Error(`Your phone gave Bachat an empty copy of "${name}". Save the file to your Downloads folder first (not straight from WhatsApp or Drive), then pick it from Downloads.`);
-    const wb = XLSX.read(new Uint8Array(buf), {type:"array"});
-    const sheets = {};
-    wb.SheetNames.forEach(n => {
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[n], {raw:true, defval:null}).map(r => { const o = {}; for(const k in r) o[String(k).trim()] = r[k]; return o; });
-      const cols = rows.length ? Object.keys(rows[0]) : [];
-      const key = cols.includes("Voucher Type") ? "ACTIVITIES" : cols.includes("Closing Balance") ? "ACCOUNT" : cols.includes("Category Type") ? "CATEGORY" : String(n).trim().toUpperCase();
-      if(!sheets[key] || !sheets[key].length) sheets[key] = rows;
-    });
-    let res;
-    try { res = hkImport(sheets); }
-    catch(err){ throw new Error(`${err.message} Bachat received ${(buf.byteLength/1024).toFixed(0)} KB and found these sheets: ${wb.SheetNames.join(", ") || "none"}.`); }
-    pendingImport = res.state;
-    const bal = (()=>{ const keep=S; S=res.state; const b=balances(); S=keep; return b; })();
-    $("hkHint").textContent = `Found ${res.info.tx.toLocaleString()} transactions from ${dLabel(res.info.from)} to ${dLabel(res.info.to)}, ${res.info.cats} categories, ${res.info.acc} accounts and ${res.info.people} people with balances.`;
-    $("hkPreview").innerHTML = res.state.accounts.map(a=>`<div class="row"><div class="ico" style="background:var(${ACC_COL[a.type]})">${svgI(ACC_ICON[a.type]||"bank")}</div><div class="mid"><div>${esc(a.n)}</div><small>${ACC_TYPE[a.type]}</small></div><div class="amt ${bal[a.id]<0?"neg":""}">${rs(bal[a.id])}</div></div>`).join("")
-      + res.state.people.filter(p=>Math.abs(pBal(p))>=1).map(p=>{ const b=pBal(p); return `<div class="row"><div class="ico" style="background:var(${b<0?"--c5":"--c2"})">${esc(p.n[0])}</div><div class="mid"><div>${esc(p.n)}</div><small>${b<0?"You owe":"Owes you"} · ${p.entries.length} entries</small></div><div class="amt ${b<0?"neg":"in"}">${rs(Math.abs(b))}</div></div>`; }).join("");
-    $("hkConfirm").hidden = false;
-    setTimeout(()=>$("hkConfirm").scrollIntoView({behavior:"smooth",block:"center"}), 50);
-  } catch(err){ $("hkHint").className = "hint err"; $("hkHint").textContent = err.message || "Couldn't read that file. Make sure it's the Excel export from Hysab Kytab."; }
-}
-$("hkConfirm").onclick = () => { if(!pendingImport) return; replaceState(pendingImport, "Imported from Hysab Kytab"); pendingImport = null; $("hkConfirm").hidden = true; $("hkPreview").innerHTML=""; $("hkHint").textContent = "Import complete."; $("hkFile").value=""; show("home"); };
 
 /* ---------- views ---------- */
 const MAIN = ["home","txns","goals","reports"];
-const SUB = ["accounts","budgets","people","recurring","cats","import","backup","prefs","about"];
+const SUB = ["accounts","budgets","people","recurring","cats","backup","prefs","about"];
 const VIEWS = [...MAIN, ...SUB];
 const MONTH_VIEWS = ["home","txns","reports","budgets"];
 function show(v){
