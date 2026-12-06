@@ -206,8 +206,8 @@ kbd{font-family:var(--body);font-weight:600;background:var(--bg);border:1px soli
       <div class="step" data-id="s2">
         <button type="button" aria-expanded="false"><span class="n">2</span><span class="t"><b>Sign in or start fresh</b><span>Your saved data comes back by itself</span></span><span class="chev" aria-hidden="true">›</span></button>
         <div class="body" hidden>
-          <ol><li>Open Bachat for the first time. The welcome screen asks you to sign in.</li><li>Type your email and password. New here? Tap <b>Create account</b> and confirm the link we email you.</li><li>Your saved data appears by itself, with nothing to restore by hand.</li></ol>
-          <p class="note">The Home screen always shows when your data was last backed up to the cloud.</p>
+          <ol><li>Open Bachat. The login screen comes first.</li><li>Type your email and password. New here? Tap <b>Create account</b> and confirm the link we email you.</li><li>Your saved data appears by itself, with nothing to restore by hand.</li><li>You stay signed in. From now on Bachat opens straight to your data every time, until you sign out yourself.</li></ol>
+          <p class="note">The Home screen always shows when your data was last backed up to the cloud. On a new phone, sign in with the same email and password and everything appears.</p>
           <p>Brand new to Bachat? Tap <b>Continue without an account</b>, then tap <b>Start fresh instead</b> twice to clear the sample data and add your accounts.</p>
           <button class="mark-done" type="button">Mark as done</button>
         </div>
@@ -223,7 +223,9 @@ kbd{font-family:var(--body);font-weight:600;background:var(--bg);border:1px soli
         <button type="button" aria-expanded="false"><span class="n">4</span><span class="t"><b>Protect it</b><span>PIN lock and your first backup</span></span><span class="chev" aria-hidden="true">›</span></button>
         <div class="body" hidden>
           <ol><li><kbd>☰</kbd> → <b>Settings</b>: turn on <b>PIN lock</b> and choose a 4-digit PIN.</li><li>Choose Light, Dark or System theme while you're there.</li><li><kbd>☰</kbd> → <b>Backup</b> → <b>Copy backup</b>, and paste it somewhere safe, such as a note or an email to yourself.</li></ol>
-          <p class="note">Optional cloud backup: <kbd>☰</kbd> → <b>Backup</b> → <b>Cloud backup</b>. Create an account with your email and a password, then tap the link we email you. Save the <b>recovery code</b> it shows you. After that, signing in on any phone with the same email and password brings all your data back by itself. Your data is locked on your phone before it is uploaded, so nobody else can read it. If you ever forget your password, the recovery code is the only way to unlock your backup again.</p>
+          <p class="note">Cloud backup: when you are signed in, Bachat backs up your data automatically a few seconds after every change. Your data is locked on your phone before it is uploaded, so nobody else can read it. Save the <b>recovery code</b> shown when you create your account: if you ever forget your password, it is the only way to unlock your backup again.</p>
+          <p class="note"><b>Sign out:</b> <kbd>☰</kbd> → <b>Backup</b> → <b>Sign out</b>. Bachat backs up first and checks the backup worked, then signs you out of the whole app and clears the data from this phone. The login screen comes back and you must log in to get your data again. If the backup can't be sent, you stay signed in so nothing is lost.</p>
+          <p class="warn"><b>Wipe all data:</b> <kbd>☰</kbd> → <b>Settings</b> → <b>Wipe all data</b> → <b>Yes, delete everything</b>. Back up first. While you are signed in with automatic backup on, a wipe can also replace your cloud backup. To clear only this phone and keep your cloud data, use <b>Sign out</b> instead.</p>
           <button class="mark-done" type="button">Mark as done</button>
         </div>
       </div>
@@ -266,14 +268,14 @@ kbd{font-family:var(--body);font-weight:600;background:var(--bg);border:1px soli
       <div class="step">
         <button type="button" aria-expanded="false"><span class="n">₨</span><span class="t"><b>Budgets and "Safe to spend"</b><span>Monthly limits per category</span></span><span class="chev" aria-hidden="true">›</span></button>
         <div class="body" hidden>
-          <ol><li><kbd>☰</kbd> → <b>Budgets</b>. Set a monthly limit for the categories you care about, or tap <b>Suggest from my spending</b>.</li><li>Home shows how much of your budget is used and how much is <b>safe to spend per day</b> for the rest of the month.</li><li>Bars turn amber near the limit and red when you go over.</li></ol>
+          <ol><li><kbd>☰</kbd> → <b>Budgets</b>. Set a monthly limit for the categories you care about, or tap <b>Suggest from my spending</b>.</li><li>Home shows how much of your budget is used and how much is <b>safe to spend per day</b> for the rest of the month.</li><li>Bars turn amber near the limit and red when you go over.</li><li>The total counts every expense, including loans you pay back. Any category with spending appears in the list on its own.</li></ol>
           <p>Changed your mind? <b>Clear all budgets</b> removes them all.</p>
         </div>
       </div>
       <div class="step">
         <button type="button" aria-expanded="false"><span class="n">⇆</span><span class="t"><b>Lent &amp; owed</b><span>Who owes you, whom you owe</span></span><span class="chev" aria-hidden="true">›</span></button>
         <div class="body" hidden>
-          <p>Tap <b>Lend</b> on Home, or <kbd>☰</kbd> → <b>Lent &amp; owed</b>. Every person gets their own account: tap a name to see each entry and the running balance. Add entries as they happen (Danyal lent you 25,000, then 25,000 again, and he shows 50,000). Use <b>I paid back</b> or <b>They paid me</b> for full or part payments; each one also appears in Recent. Your <b>Total balance</b> on Home already adds what others owe you and subtracts what you owe.</p>
+          <p>Tap <b>Lend</b> on Home, or <kbd>☰</kbd> → <b>Lent &amp; owed</b>. Every person gets their own account: tap a name to see each entry and the running balance. Add entries as they happen (Danyal lent you 25,000, then 25,000 again, and he shows 50,000). Use <b>I paid back</b> or <b>They paid me</b> for full or part payments; each one also appears in Recent. Paying a loan back counts as an expense, not a transfer: it comes off your budget and shows in Recent and Activity as spending (under your <b>Loan Paid</b> category, or <b>Loan repaid</b> if you have none). Your <b>Total balance</b> on Home already adds what others owe you and subtracts what you owe.</p>
         </div>
       </div>
       <div class="step">
@@ -286,7 +288,7 @@ kbd{font-family:var(--body);font-weight:600;background:var(--bg);border:1px soli
       <div class="step">
         <button type="button" aria-expanded="false"><span class="n">⤓</span><span class="t"><b>Back up and update safely</b><span>Do this once a month</span></span><span class="chev" aria-hidden="true">›</span></button>
         <div class="body" hidden>
-          <ol><li><kbd>☰</kbd> → <b>Backup</b> → <b>Copy backup</b> and keep it somewhere safe. <b>Copy CSV</b> gives a spreadsheet of all entries.</li><li>To restore, paste a backup into the box and tap <b>Restore</b>.</li><li>New Android versions install straight over the old one and keep your data.</li></ol>
+          <ol><li><kbd>☰</kbd> → <b>Backup</b> → <b>Copy backup</b> and keep it somewhere safe. <b>Copy CSV</b> gives a spreadsheet of all entries.</li><li>To restore, paste a backup into the box and tap <b>Restore</b>.</li><li>New Android versions install straight over the old one and keep your data. Android shows an update banner in the app within about an hour of a new version. On iPhone, the app asks you to reload.</li><li>Signed in? Your data is also backed up to the cloud automatically.</li></ol>
           <p class="warn">Only download Bachat from this page. Never install a Bachat file someone sends you directly.</p>
         </div>
       </div>
@@ -334,7 +336,7 @@ kbd{font-family:var(--body);font-weight:600;background:var(--bg);border:1px soli
 
   // hotspots
   const TIPS = {
-    menu:["Menu (☰)","Everything lives here: Accounts, Budgets, Lent & owed, Recurring payments, Categories, Import, Backup and Settings."],
+    menu:["Menu (☰)","Everything lives here: Accounts, Budgets, Lent & owed, Recurring payments, Categories, Backup and Settings."],
     month:["Month","Tap ‹ or › to look at another month. Home, Activity, Insights and Budgets all follow it."],
     total:["Total balance","Your real position: money in your accounts, plus what others owe you, minus what you owe. Tap the eye to hide amounts."],
     quick:["Shortcuts","One tap to record an expense, income, transfer or loan, or to open Recurring payments."],
