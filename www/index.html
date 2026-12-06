@@ -927,7 +927,12 @@ const KIND_LBL = {lent:"Lent",paid:"I paid back",owed:"Owed to me",borrowed:"Bor
 const pBal = p => r2(p.entries.reduce((a,e)=>a+e.v,0));
 function ledgerTotals(){ let owedMe=0, iOwe=0; for(const p of S.people){ const b=pBal(p); if(b>0.004) owedMe+=b; else if(b<-0.004) iOwe-=b; } return {owedMe:r2(owedMe), iOwe:r2(iOwe)}; }
 const findPerson = n => { const k=String(n||"").trim().toLowerCase(); return S.people.find(p=>p.n.toLowerCase()===k); };
-function ensureLoanCat(X=S){ if(!X.cats.loanpaid) X.cats.loanpaid={n:"Loan repaid",t:"out",c:"--c9",k:["loan repaid","installment","emi"]}; }
+function ensureLoanCat(X=S){
+  const own = Object.keys(X.cats).find(k=>k!=="loanpaid" && X.cats[k].t==="out" && !X.cats[k].sys && /^\s*loans?\s*(paid|repa\w*|pay\w*)|^\s*(paid|repa\w*)\s*loans?/i.test(X.cats[k].n));
+  if(own){ if(X.cats.loanpaid) delete X.cats.loanpaid; return own; }
+  if(!X.cats.loanpaid) X.cats.loanpaid={n:"Loan repaid",t:"out",c:"--c9",k:["loan repaid","installment","emi"]};
+  return "loanpaid";
+}
 function addEntry({who,k,a,acc,date,note,asIncome}){
   let p = findPerson(who);
   if(!p){ p = {id:S.nextId++, n:who.trim(), entries:[]}; S.people.push(p); }
@@ -937,7 +942,7 @@ function addEntry({who,k,a,acc,date,note,asIncome}){
     const d = {lent:`Lent to ${p.n}`, borrowed:`Borrowed from ${p.n}`, got:`${p.n} paid back`, paid:`Paid back ${p.n}`, writeoff:`Bad debt — ${p.n}`}[k];
     const t = {id:S.nextId++, d, a, c:"debt", t:K.t, acc, date, p:p.id};
     if(k==="got" && asIncome){ t.t="in"; t.c=incCats()[0]||"income"; t.d=`${note||"Payment"} — ${p.n}`; }
-    if(k==="paid"){ t.c="loanpaid"; ensureLoanCat(); }
+    if(k==="paid"){ t.c=ensureLoanCat(); }
     if(k==="writeoff"){ t.c="baddebt"; t.noBal=true; }
     S.txns.push(t); e.txn = t.id;
   }
@@ -1024,7 +1029,7 @@ function migrate(S){
   S.nextId = S.txns.reduce((m,t)=>Math.max(m,(t.id||0)+1), Math.max(S.nextId||1,10));
   S.people.forEach(p=>p.entries.forEach(e=>{ S.nextId=Math.max(S.nextId,(e.id||0)+1); })); S.people.forEach(p=>{ S.nextId=Math.max(S.nextId,(p.id||0)+1); });
   if(S.debts.length) debtsToPeople(S);
-  if(S.txns.some(t=>t.t==="payback")){ ensureLoanCat(S); S.txns.forEach(t=>{ if(t.t==="payback"){ t.t="out"; t.c="loanpaid"; } }); }
+  if(S.txns.some(t=>t.t==="payback"||t.c==="loanpaid")){ const lc=ensureLoanCat(S); S.txns.forEach(t=>{ if(t.t==="payback"){ t.t="out"; t.c=lc; } else if(t.c==="loanpaid") t.c=lc; }); }
   S.v = 3; return S;
 }
 
@@ -1895,7 +1900,7 @@ function setGreeting(){ const d=new Date(), h=d.getHours();
   const [w,sub] = h>=4&&h<12 ? ["Subah bakhair","Good morning"] : h>=12&&h<16 ? ["Dopahar bakhair","Good afternoon"] : h>=16&&h<20 ? ["Shaam bakhair","Good evening"] : ["Shab bakhair","Good night"];
   $("greetHi").textContent = w; $("greetDate").textContent = sub+" · "+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
 setInterval(setGreeting, 60000);
-const APP_VERSION = "2.0";
+const APP_VERSION = "2.0.1";
 $("appVer").textContent = APP_VERSION;
 const verNum = v => String(v).replace(/^v/,"").split(".").map(n=>parseInt(n)||0);
 const newer = (a,b) => { const x=verNum(a), y=verNum(b); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
