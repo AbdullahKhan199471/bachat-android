@@ -1043,7 +1043,7 @@ const posted = runRecurring(S);
 function save(){ histMap = null; usageCache = null; syncLedger(); if(window.__cr){ if(cloud.refresh && cKey){ cloud.dirty = true; cSave(); } cSchedule(); } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) { toast("Couldn't save in this browser. Copy a backup from Settings."); } }
 save();
 
-let curPerson = null, insMode = "out", prevMain = "home", selYM = thisYM, manageAcc = false, txType = "out", debtKind = "lent", manualCat = false, pendingWO = null, txLimit = 60, showAllBudgets = false, curView = "home";
+let showSettled = false, curPerson = null, insMode = "out", prevMain = "home", selYM = thisYM, manageAcc = false, txType = "out", debtKind = "lent", manualCat = false, pendingWO = null, txLimit = 60, showAllBudgets = false, curView = "home";
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -1245,10 +1245,13 @@ function renderDebts(){
   $("dWho").readOnly = !!cp; if(cp) $("dWho").value = cp.n;
   $("debtSum").textContent = cp ? "+ Add an entry for "+cp.n : "+ Add an entry";
   if(!cp){
-    $("debtList").innerHTML = ppl.map(({p,b})=>`<button class="row tap" type="button" data-person="${p.id}">${avatar(p,b)}
+    const open = x => Math.abs(x.b)>0.004, settled = ppl.filter(x=>!open(x)), shown = showSettled ? ppl : ppl.filter(open);
+    const more = settled.length ? `<div style="margin-top:12px"><button class="btn line sm" type="button" data-showsettled="1">${showSettled?"Hide settled people":"Show settled people ("+settled.length+")"}</button></div>` : "";
+    $("debtList").innerHTML = shown.map(({p,b})=>`<button class="row tap" type="button" data-person="${p.id}">${avatar(p,b)}
       <div class="mid"><div>${esc(p.n)}</div><small>${lbl(b)} · ${p.entries.length} ${p.entries.length===1?"entry":"entries"}</small></div>
       <div class="amt ${b<-0.004?"neg":b>0.004?"in":"neutral"}">${Math.abs(b)>0.004?rs(Math.abs(b)):"—"}</div></button>`).join("")
-      || `<div class="empty">No one yet. Add what you've lent, borrowed or are waiting to receive. Every person gets their own running balance.</div>`;
+      || `<div class="empty">${settled.length?"Everyone is settled. Add what you lend or borrow next.":"No one yet. Add what you've lent, borrowed or are waiting to receive. Every person gets their own running balance."}</div>`;
+    $("debtList").innerHTML += more;
     return;
   }
   const b = pBal(cp), es = [...cp.entries].sort((x,y)=>x.date.localeCompare(y.date)||x.id-y.id);
@@ -1533,6 +1536,7 @@ $("debtForm").addEventListener("submit", e => {
   if(!who || !(a>0)) return;
   const p = addEntry({who, k:debtKind, a, acc:Number($("dAcc").value)||mainAcc(), date:$("dDate").value||todayStr, note:$("dNote").value.trim(), asIncome:debtKind==="got" && $("dInc").checked});
   save(); $("dAmt").value=""; $("dNote").value=""; $("dInc").checked=false; $("dDate").value=todayStr; if(curPerson==null) $("dWho").value="";
+  if(curPerson!=null && !showSettled && Math.abs(pBal(p))<=0.004){ curPerson=null; $("dWho").value=""; }
   render();
   const b = pBal(p); toast(`${p.n}: ${b>0.004?"owes you "+rs(b):b<-0.004?"you owe "+rs(-b):"all settled"}`);
 });
@@ -1587,12 +1591,13 @@ document.addEventListener("click", e => {
     $("rDesc").value=r.d; $("rAmt").value=r.a; setRType(r.t); $("rCat").value=r.c; $("rAcc").value=r.acc; $("rFreq").value=r.freq||"monthly"; $("rDay").value=r.day; $("rWd").value=r.wd??now.getDay(); $("rMo").value=r.mo??now.getMonth()+1; recFreqUI();
     $("recSave").textContent="Save changes"; $("recCancel").hidden=false; $("recSum").textContent="Editing "+r.d; setTimeout(()=>dt.scrollIntoView({behavior:"smooth",block:"center"}),50); }
   else if(ds.recdel){ S.recurring = S.recurring.filter(r=>r.id!=ds.recdel); save(); render(); toast("Deleted"); }
+  else if(ds.showsettled){ showSettled = !showSettled; renderDebts(); }
   else if(ds.person){ curPerson = Number(ds.person); pendingWO = null; show("people"); renderDebts(); window.scrollTo(0,0); }
   else if(ds.pplfill){ pendingWO = null; setDebtKind(ds.pplfill); $("dAmt").value = ds.amt||""; const dt=$("debtForm").closest("details"); dt.open=true; setTimeout(()=>{ dt.scrollIntoView({behavior:"smooth",block:"center"}); $("dAmt").focus(); },50); }
   else if(ds.pplwo){ const p=S.people.find(p=>p.id==ds.pplwo), b=pBal(p);
     if(pendingWO!==p.id){ pendingWO=p.id; renderDebts(); return; }
     const last = [...p.entries].reverse().find(e=>e.acc!=null&&acc(e.acc)); addEntry({who:p.n,k:"writeoff",a:b,acc:last?last.acc:mainAcc(),date:todayStr,note:"Written off"});
-    pendingWO=null; save(); render(); toast("Written off as bad debt"); }
+    pendingWO=null; if(!showSettled && Math.abs(pBal(p))<=0.004) curPerson=null; save(); render(); toast("Written off as bad debt"); }
   else if(ds.pplentdel){ const eid=Number(ds.pplentdel), p=S.people.find(p=>p.entries.some(e=>e.id===eid)), e=p.entries.find(e=>e.id===eid), t=e.txn!=null?S.txns.find(t=>t.id===e.txn):null;
     p.entries = p.entries.filter(x=>x!==e); if(t) S.txns = S.txns.filter(x=>x!==t); save(); render();
     toast("Entry deleted", () => { p.entries.push(e); if(t) S.txns.push(t); save(); render(); }); }
@@ -1919,7 +1924,7 @@ function setGreeting(){ const d=new Date(), h=d.getHours();
   const [w,sub] = h>=4&&h<12 ? ["Subah bakhair","Good morning"] : h>=12&&h<16 ? ["Dopahar bakhair","Good afternoon"] : h>=16&&h<20 ? ["Shaam bakhair","Good evening"] : ["Shab bakhair","Good night"];
   $("greetHi").textContent = w; $("greetDate").textContent = sub+" · "+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
 setInterval(setGreeting, 60000);
-const APP_VERSION = "2.0.3";
+const APP_VERSION = "2.0.4";
 $("appVer").textContent = APP_VERSION;
 const verNum = v => String(v).replace(/^v/,"").split(".").map(n=>parseInt(n)||0);
 const newer = (a,b) => { const x=verNum(a), y=verNum(b); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
