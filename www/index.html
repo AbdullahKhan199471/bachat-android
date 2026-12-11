@@ -76,6 +76,18 @@ nav .navadd{justify-self:center;width:60px;height:60px;min-height:0;border-radiu
 nav .navadd svg{width:28px;height:28px}
 nav .navadd:active{transform:scale(.95)}
 @media (min-width:700px){nav{border:1px solid var(--line);border-bottom:0}}
+#micBtn{position:fixed;z-index:6;right:max(16px,calc(50% - 284px));bottom:calc(88px + env(safe-area-inset-bottom,0px));width:52px;height:52px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(8,28,33,.32);cursor:pointer;padding:0}
+#micBtn svg{width:26px;height:26px}#micBtn:active{transform:scale(.94)}
+.vmic{width:84px;height:84px;border-radius:50%;margin:6px auto 10px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;border:0;cursor:pointer}
+.vmic svg{width:38px;height:38px}.vmic.on{animation:vpulse 1.3s ease-out infinite}
+@keyframes vpulse{0%{box-shadow:0 0 0 0 rgba(15,97,112,.45)}100%{box-shadow:0 0 0 26px rgba(15,97,112,0)}}
+@media (prefers-reduced-motion:reduce){.vmic.on{animation:none}}
+.vtx{min-height:48px;text-align:center;font:600 18px/1.35 var(--body);margin:4px 0 10px;word-break:break-word}
+.vsum{background:var(--accent-soft);border-radius:16px;padding:14px;margin:8px 0;text-align:center}
+.vsum .big{font:700 30px var(--body)}.vsum .meta{font:600 14px/1.5 var(--body);opacity:.85}
+.vsum.bad{background:var(--bad-soft)}
+.vlang{display:flex;gap:8px;justify-content:center;margin:6px 0}
+
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 h2{font-family:var(--display);font-weight:600;font-size:18px;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .view{display:grid;gap:16px;padding-top:12px}
@@ -750,6 +762,20 @@ details.addbox[open] summary{margin-bottom:10px}
     <button class="btn line full" type="button" id="sheetDelete" hidden style="color:var(--bad)">Delete transaction</button>
   </form>
 </div>
+<button id="micBtn" type="button" aria-label="Add by voice"><span data-ic="mic"></span></button>
+<div class="scrim" id="vScrim" hidden></div>
+<div class="sheet" id="vSheet" role="dialog" aria-modal="true" aria-labelledby="vTitle" hidden>
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="vTitle">Add by voice</h2><button class="del" id="vClose" type="button" aria-label="Close">✕</button></div>
+  <div class="vlang seg" role="group" aria-label="Language"><button type="button" data-vl="en" aria-pressed="true">English</button><button type="button" data-vl="ur" aria-pressed="false">اردو</button></div>
+  <button class="vmic" id="vMic" type="button" aria-label="Start or stop listening"><span data-ic="mic"></span></button>
+  <div class="vtx" id="vTx" aria-live="polite"></div>
+  <div id="vRes"></div>
+  <label class="full" style="display:block;margin-top:6px">Or type it<input id="vType" placeholder="e.g. spent 850 on dinner from Meezan" autocomplete="off"></label>
+  <div class="hint" id="vHint" style="margin:8px 0"></div>
+  <button class="btn full" type="button" id="vGo" hidden style="width:100%">Review &amp; save</button>
+  <p class="note" style="margin-top:10px">Nothing is saved until you review it and tap Add. Your phone's speech service (Google or Apple) turns your voice into text; Bachat does not record or store audio.</p>
+</div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -823,7 +849,7 @@ const IC = {
   bank:"M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18",
   piggy:"M5 11a7 6 0 0 1 13.5-1H20v4h-1.6A7 6 0 0 1 15 17v3h-3v-2h-2v2H7v-3.3A6 6 0 0 1 5 11zM15 10h.01",
   rec:"M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5",
-  plus:"M12 5v14M5 12h14", minus:"M5 12h14",
+  plus:"M12 5v14M5 12h14", mic:"M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3M9 21h6", minus:"M5 12h14",
   menu:"M4 7h16M4 12h16M4 17h10", back:"M15 5l-7 7 7 7", home:"M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10",
   list:"M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", flag:"M5 21V4M5 4h11l-2 4 2 4H5", chart:"M4 20V10M10 20V4M16 20v-7M22 20H2",
   pie:"M12 3v9h9A9 9 0 1 1 12 3zM15 3.5A9 9 0 0 1 20.5 9H15z", grid:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
@@ -1924,7 +1950,7 @@ function setGreeting(){ const d=new Date(), h=d.getHours();
   const [w,sub] = h>=4&&h<12 ? ["Subah bakhair","Good morning"] : h>=12&&h<16 ? ["Dopahar bakhair","Good afternoon"] : h>=16&&h<20 ? ["Shaam bakhair","Good evening"] : ["Shab bakhair","Good night"];
   $("greetHi").textContent = w; $("greetDate").textContent = sub+" · "+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
 setInterval(setGreeting, 60000);
-const APP_VERSION = "2.0.4";
+const APP_VERSION = "2.1.0";
 $("appVer").textContent = APP_VERSION;
 const verNum = v => String(v).replace(/^v/,"").split(".").map(n=>parseInt(n)||0);
 const newer = (a,b) => { const x=verNum(a), y=verNum(b); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
@@ -1983,6 +2009,250 @@ window.addEventListener("hashchange",()=>{ if(location.hash.slice(1)!==curView) 
 if(S.settings.pin) lockUI();
 show(location.hash.slice(1)||"home");
 if(posted) setTimeout(()=>toast(`${posted} recurring payment${posted>1?"s":""} logged`),400);
+/* ---------- voice: parse a spoken sentence into a transaction ---------- */
+const VOICE = (() => {
+  const ROMAN = ["sifar|zero","ek|aik","do","teen|tin","chaar|char|chahar","paanch|panch","chhe|chay|chhay|che|chheh","saat|sat","aath|ath|aat","nau|naw","das|dus",
+  "gyarah|gyara|giarah","barah|bara","terah|tera","chaudah|chauda|chodah","pandrah|pandra","solah|sola","satrah|satra","atharah|athara|aatharah","unnees|unis|unnis",
+  "bees|bis","ikkees|ikis|ikkis","baees|bais|baaees","teis|taees|tayees","chaubees|chobis|chaubis","pachchees|pachees|pachis|pachchis","chhabbees|chabbis|chhabbis","sattaees|sattais|satais","atthaees|athais|atthais","untees|unatees|unattis|untis",
+  "tees|tis","ikattees|ikatis|iktees","battees|batis","taintees|tentis|tantis","chauntees|chautis|chowntees","paintees|paintis","chhattees|chhattis|chatis","saintees|saintis","artees|artis|athtis","untaalees|untalis|untaalis",
+  "chaalees|chalis|chaalis","iktaalees|iktalis","bayaalees|bayalis","taintaalees|tentalis|taintalis","chauwaalees|chowalis|chauwalis","paintaalees|paitalis|paintalis","chhiyaalees|chiyalis|chhiyalis","saintaalees|saitalis","artaalees|artalis|athtalis","unchaas|unanchas|unchas|unanchaas",
+  "pachaas|pachas|pachaas","ikyaavan|ikyavan|ekyawan","baavan|bawan|baawan","tirpan|trepan","chauwan|chawan","pachpan","chhappan|chappan","sattaavan|satavan|sattawan","atthaavan|athavan|atthawan","unsath",
+  "saath|sath","iksath|eksath","baasath|basath","tirsath","chaunsath|chonsath","painsath","chhiyaasath|chiyasath|chhiyasath","sarsath","arsath","unhattar",
+  "sattar","ikhattar","bahattar","tihattar","chauhattar","pachhattar|pachattar","chhihattar|chihattar","satattar","athattar|athhattar","unaasi|unasi",
+  "assi|asi","ikyaasi|ikyasi","bayaasi|bayasi","tiraasi|tirasi","chauraasi|chaurasi","pachaasi|pachasi","chhiyaasi|chiyasi","sataasi|satasi","athaasi|athasi","nawaasi|nawasi",
+  "nabbe|nabbay","ikyaanve|ikyanve","baanve|banve","tiraanve|tiranve","chauraanve|chauranve","pachaanve|pachanve","chhiyaanve|chiyanve","sataanve|satanve","athaanve|athanve","ninyaanve|ninanve|ninyanve"];
+  const UNIT = {};
+  ROMAN.forEach((s,i)=>s.split("|").forEach(w=>UNIT[w]=i));
+  const EN = {zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+  Object.assign(UNIT, EN);
+  const UR = {"ایک":1,"اک":1,"دو":2,"تین":3,"چار":4,"پانچ":5,"چھ":6,"سات":7,"آٹھ":8,"نو":9,"دس":10,"گیارہ":11,"بارہ":12,"تیرہ":13,"چودہ":14,"پندرہ":15,"سولہ":16,"سترہ":17,"اٹھارہ":18,"انیس":19,"بیس":20,"پچیس":25,"تیس":30,"چالیس":40,"پچاس":50,"ساٹھ":60,"پچھتر":75,"ستر":70,"اسی":80,"نوے":90};
+  Object.assign(UNIT, UR);
+  const MULT = {hundred:100,sau:100,sao:100,"سو":100,thousand:1e3,hazar:1e3,hazaar:1e3,hajar:1e3,"ہزار":1e3,lakh:1e5,lac:1e5,lack:1e5,lakhs:1e5,"لاکھ":1e5,crore:1e7,karod:1e7,karor:1e7,"کروڑ":1e7,million:1e6};
+  const FRAC = {dedh:1.5,derh:1.5,"ڈیڑھ":1.5,dhai:2.5,dhaai:2.5,dhaayi:2.5,"ڈھائی":2.5,aadha:0.5,adha:0.5,"آدھا":0.5};
+  const PREF = {sawa:0.25,sava:0.25,"سوا":0.25,saade:0.5,sade:0.5,"ساڑھے":0.5,paune:-0.25,"پونے":-0.25};
+  const AD = "٠١٢٣٤٥٦٧٨٩", PD = "۰۱۲۳۴۵۶۷۸۹";
+  const isNum = t => /^\d+(\.\d+)?$/.test(t);
+  const STOP = new Set("spent spend paid pay payed rupees rupee rs pkr on for from to in into my the a an of with via using through by at ko se ne ka ki ke liye par mein main me aur i hum kiya kiye diya diye dia di liya liye li lia gaye gaya hua hue hai tha thi add added record please just today yesterday and also total اور کو سے نے کا کی کے لیے پر میں روپے روپیہ کیا کیے دیا دیے لیا لیے پیسے رقم".split(" "));
+  const TYPEW = /^(lent|lend|loaned|loan|borrowed|borrow|received|got|earned|salary|income|transfer|transferred|moved|move|send|sent|returned|repaid|repay|back|wapas|wapis|udhaar|udhar|qarz|bought|paid|spent|kharch|kharcha|خرچ|واپس|ادھار|قرض|تنخواہ)$/;
+  const lev = (a,b) => { const m=a.length,n=b.length; const d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]); for(let j=1;j<=n;j++) d[0][j]=j;
+    for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[m][n]; };
+  const cap = s => s.replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase());
+  const norm = s => s.replace(/[٠-٩]/g,c=>AD.indexOf(c)).replace(/[۰-۹]/g,c=>PD.indexOf(c)).replace(/(\d)[,٬،](?=\d{3})/g,"$1");
+  function tokens(raw){
+    let s = norm(raw.toLowerCase());
+    s = s.replace(/(\d+(?:\.\d+)?)\s*k\b/g,(m,n)=>String(Number(n)*1000)).replace(/(\d+(?:\.\d+)?)\s*(?:m|mn)\b/g,(m,n)=>String(Number(n)*1e6));
+    s = s.replace(/rs\.?\s*(\d)/g,"$1").replace(/(\d)\s*(?:rs|rupees?|pkr)\b/g,"$1");
+    return s.replace(/[-–—]/g," ").replace(/[^\p{L}\p{N}\s.]/gu," ").replace(/(?<!\d)\.|\.(?!\d)/g," ").split(/\s+/).filter(Boolean);
+  }
+  /* find runs of number tokens, return [{start,end,value}] */
+  function runs(tk){
+    const kind = (t,i) => {
+      if(isNum(t)) return "d";
+      if(t in MULT) return "m"; if(t in FRAC) return "f"; if(t in PREF) return "p";
+      if(t in UNIT){ if(t==="do"||t==="no"){ const nx=tk[i+1], pv=tk[i-1]; return (nx&&(nx in MULT||nx in UNIT||isNum(nx))) || (pv&&(pv in MULT||isNum(pv))) ? "u" : null; } return "u"; }
+      return null; };
+    const out = []; let i = 0;
+    while(i<tk.length){
+      let k = kind(tk[i],i);
+      if(!k){ i++; continue; }
+      let j = i, total = 0, cur = 0, pend = 0, used = false;
+      while(j<tk.length){
+        let t = tk[j], kk = kind(t,j);
+        if(!kk && t==="and" && j>i && kind(tk[j+1],j+1)){ j++; continue; }
+        if(!kk) break;
+        if(kk==="d"||kk==="u"){ const v = isNum(t)?Number(t):UNIT[t]; cur += v + pend; pend = 0; used = true; }
+        else if(kk==="f"){ cur += FRAC[t]; used = true; }
+        else if(kk==="p"){ pend = PREF[t]; const nx = tk[j+1]; if(nx && nx in MULT && !(kind(nx,j+1)==="u")){ cur += 1 + pend; pend = 0; used = true; } else if(nx && (kind(nx,j+1)==="u"||kind(nx,j+1)==="d")){ /* number follows */ } else { cur += 1 + pend; pend = 0; used = true; } }
+        else if(kk==="m"){ const m = MULT[t]; if(m===100){ cur = (cur||1)*100; } else { total += (cur||1)*m; cur = 0; } used = true; }
+        j++;
+      }
+      if(used) out.push({start:i,end:j,value:Math.round((total+cur)*100)/100});
+      i = Math.max(j,i+1);
+    }
+    return out;
+  }
+  function personMatch(text, people){
+    const t = text.toLowerCase(); let best = null, bs = 0;
+    for(const n of people){
+      const full = n.toLowerCase(); let sc = 0;
+      if(t.includes(full)) sc = 100 + full.length;
+      else for(const w of full.split(/\s+/)){
+        if(w.length<3) continue;
+        for(const x of t.split(/[\s.,]+/)){
+          if(x===w) sc = Math.max(sc,60+w.length);
+          else if(w.length>=5 && x.length>=4 && lev(x,w)<=1) sc = Math.max(sc,40+w.length);
+          else if(w.length>=6 && x.length>=5 && lev(x,w)<=2) sc = Math.max(sc,25+w.length);
+        }
+      }
+      if(sc>bs){ bs = sc; best = n; }
+    }
+    return bs>=40 ? best : null;
+  }
+  const RE = {
+    got:/(paid|gave|returned|sent)\s+(me|us)\s+back|got\s+(?:\w+\s+){0,3}back|received\s+(?:\w+\s+){0,3}back|back\s+from\b|wapas\s+(mile|mila|mil\s*gaye|aaye|aya|le\s*liye|liye|li)\b|واپس\s+(ملے|ملا|مل\s*گئے|آئے|لیے)/,
+    paid:/pa(id|y)\s+(?:\w+\s+){0,3}back|repa(id|y)|returned\s+(?:to|the)|gave\s+(?:\w+\s+){0,2}back|wapas\s+(kiye|kiya|kar\s*diye|kar\s*diya|diye|diya|di)\b|واپس\s+(کیے|کیا|کر\s*دیے|کر\s*دیا|دیے|دیا|دی)/,
+    borrowed:/borrow|took\s+(a\s+)?loan|loan\s+from|(udhaar|udhar|qarz|karz)\s+(liya|liye|li|lia)\b|ادھار\s+(لیا|لیے|لی)|قرض\s+(لیا|لیے|لی)|\bse\b.*\b(liye|liya|li)\b|سے.*(لیے|لیا|لی)\b/,
+    lent:/\blent\b|\blend\b|loaned|gave\s+(a\s+)?loan|gave\b.*\bloan\b|(udhaar|udhar|qarz|karz)\s+(diya|diye|di|dia)\b|ادھار\s+(دیا|دیے|دی)|قرض\s+(دیا|دیے|دی)/,
+    lentKo:/\bko\b.*\b(diye|diya|di|dia)\b|کو.*(دیے|دیا|دی)\b|\bgave\s+\w+\s+(?:rs\.?\s*)?\d|\bgave\b.*\bto\b/,
+    income:/salary|earn(ed)?|income|received|got\s+paid|bonus|credited|freelance|commission|profit|deposit(ed)?|\bgot\b|(mila|mile|mili)\b|تنخواہ|آمدنی|کمائے|کمایا|ملے|ملا\b/,
+    xfer:/transfer|moved?\b|منتقل|ٹرانسفر/
+  };
+  const ACC_GENERIC = new Set(["bank","account","wallet","the","my","ltd","limited","pk","pakistan","mobile","digital","savings","current"]);
+  function accKeys(a){
+    const n = (a.n||"").toLowerCase(); const keys = new Set();
+    if(n) keys.add(n);
+    n.split(/[^\p{L}\p{N}]+/u).forEach(w=>{ if(w.length>=3 && !ACC_GENERIC.has(w)) keys.add(w); });
+    keys.add(n.replace(/[^\p{L}\p{N}]/gu,""));
+    if(/^\s*(cash|نقد|کیش)\s*$/.test(n)) ["cash","کیش","نقد"].forEach(k=>keys.add(k));
+    return [...keys].filter(k=>k.length>=3 || /^[\p{L}]{2}$/u.test(k) && false);
+  }
+  function findAccounts(text, accounts){
+    const t = text.toLowerCase(), tns = t.replace(/[^\p{L}\p{N}]/gu,""); const hits = [];
+    for(const a of accounts){
+      let pos = -1;
+      for(const k of accKeys(a)){
+        let p = -1; for(let s=t.indexOf(k); s>=0; s=t.indexOf(k,s+1)){ if(s===0||!/[\p{L}\p{N}]/u.test(t[s-1])){ p=s; break; } } if(p<0 && /\s/.test(a.n||"") && k.replace(/[^\p{L}\p{N}]/gu,"")===(a.n||"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"")){ const q = tns.indexOf(k.replace(/[^\p{L}\p{N}]/gu,"")); if(q>=0 && k.length>=4) p = q; }
+        if(p>=0 && (pos<0||p<pos)) pos = p;
+      }
+      if(pos>=0) hits.push({id:a.id,n:a.n,pos});
+    }
+    return hits.sort((x,y)=>x.pos-y.pos);
+  }
+  function parse(raw, ctx){
+    const text = (raw||"").trim(); const res = {ok:false, text, kind:"out", amount:0, desc:"", acc:null, to:null, person:null, date:null, multi:false};
+    if(!text) return res;
+    const tk = tokens(text), rn = runs(tk).filter(r=>r.value>0);
+    if(!rn.length) return res;
+    const pick = rn.reduce((a,b)=>b.value>a.value?b:a);
+    res.amount = pick.value; res.multi = rn.length>1; res.ok = true;
+    const low = " " + norm(text.toLowerCase()) + " ";
+    // kind
+    let kind = "out";
+    if(RE.got.test(low)) kind = "got";
+    else if(RE.paid.test(low)) kind = "paid";
+    else if(RE.borrowed.test(low)) kind = "borrowed";
+    else if(RE.lent.test(low)) kind = "lent";
+    else if(RE.xfer.test(low)) kind = "xfer";
+    else if(RE.income.test(low)) kind = "in";
+    // people & accounts
+    const people = ctx.people||[]; let person = personMatch(text, people);
+    const accHits = findAccounts(text, ctx.accounts||[]);
+    if(kind==="out" && RE.lentKo.test(low) && person) kind = "lent";
+    if(kind==="out" && accHits.length>=2 && /\b(to|into)\b|\bmein\b|میں/.test(low)) kind = "xfer";
+    // person for ledger kinds
+    const ledger = ["lent","borrowed","paid","got"].includes(kind);
+    if(ledger && !person){
+      const m = text.match(/\b(?:to|from|with|for)\s+([A-Za-z؀-ۿ]+(?:\s+[A-Za-z؀-ۿ]+)?)/i) || text.match(/([A-Za-z؀-ۿ]+)\s+(?:ko|se|ne|کو|سے|نے)\b/);
+      if(m){ const words = m[1].split(/\s+/).filter(w=>!STOP.has(w.toLowerCase()) && !(w.toLowerCase() in UNIT) && !(w.toLowerCase() in MULT) && !TYPEW.test(w.toLowerCase())); if(words.length) person = cap(words.slice(0,2).join(" ")); }
+    }
+    res.kind = kind; res.person = ledger ? person : null;
+    if(kind==="xfer"){
+      if(accHits.length>=2){ const fromIdx = low.search(/\bfrom\b|\bse\b|سے/); let a = accHits[0], b = accHits[1];
+        if(fromIdx>=0 && accHits[1].pos>=0){ const fp = text.toLowerCase().search(/\bfrom\b|\bse\b|سے/); if(fp>=0 && accHits[1].pos>fp && accHits[0].pos<fp){ /* "to A from B" */ [a,b] = [b,a]; } }
+        res.acc = a.id; res.to = b.id; }
+      else if(accHits.length===1){ res.acc = accHits[0].id; }
+    } else if(accHits.length){ res.acc = accHits[0].id; }
+    // date
+    const dd = n => { const d = new Date(); d.setDate(d.getDate()-n); const p=x=>String(x).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
+    if(/day before yesterday|parso/.test(low)) res.date = dd(2); else if(/yesterday/.test(low)) res.date = dd(1);
+    // description
+    const skip = new Set(); rn.forEach(r=>{ for(let i=r.start;i<r.end;i++) skip.add(i); });
+    const accWords = new Set(); (ctx.accounts||[]).forEach(a=>(a.n||"").toLowerCase().split(/[^\p{L}\p{N}]+/u).forEach(w=>{ if(w.length>=3) accWords.add(w); }));
+    const perWords = new Set(); if(person) person.toLowerCase().split(/\s+/).forEach(w=>perWords.add(w));
+    const words = tk.filter((t,i)=>!skip.has(i) && !STOP.has(t) && !TYPEW.test(t) && !accWords.has(t) && !perWords.has(t) && !isNum(t) && !(t in UNIT && false) && !/^(yesterday|before|parso)$/.test(t) && !(person && lev(t,[...perWords][0]||"zzzzzz")<=1 && t.length>=4));
+    res.desc = cap(words.join(" ").trim());
+    return res;
+  }
+  return {parse, runs, tokens};
+})();
+
+/* ---------- voice entry UI ---------- */
+let vLang = "en", vOn = false, vRec = null, vTimer = null, vHard = null, vLast = null;
+try{ vLang = localStorage.getItem("bachat-vlang")==="ur" ? "ur" : "en"; }catch(e){}
+const vPlug = () => (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition) || null;
+const vWebCtor = () => window.SpeechRecognition || window.webkitSpeechRecognition || null;
+function vCtx(){ return {accounts:S.accounts.map(a=>({id:a.id,n:a.n})), people:S.people.map(p=>p.n)}; }
+function vSetLang(l){ vLang = l; try{ localStorage.setItem("bachat-vlang",l); }catch(e){}
+  document.querySelectorAll("[data-vl]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vl===l)); }
+function vShow(){ $("vScrim").hidden=false; $("vSheet").hidden=false; document.body.style.overflow="hidden"; }
+function closeVoice(){ vStop(); $("vScrim").hidden=true; $("vSheet").hidden=true; document.body.style.overflow=""; }
+function vStop(){ clearTimeout(vTimer); clearTimeout(vHard); vOn=false; $("vMic").classList.remove("on");
+  try{ const p=vPlug(); if(p && p.stop) p.stop(); }catch(e){} try{ if(vRec) vRec.stop(); }catch(e){} vRec=null; }
+function vDescribe(r){
+  const nm = id => (S.accounts.find(a=>a.id===id)||{}).n || "";
+  const label = {out:"Expense",in:"Income",xfer:"Transfer",lent:"You lent",borrowed:"You borrowed",paid:"You paid back",got:"They paid you back"}[r.kind];
+  let m = [label];
+  if(r.person) m.push(r.person); if(r.desc) m.push(r.desc);
+  if(r.kind==="xfer" && r.acc && r.to) m.push(nm(r.acc)+" → "+nm(r.to)); else if(r.acc) m.push(nm(r.acc));
+  if(r.date) m.push(r.date);
+  return m.join(" · ");
+}
+function vRender(text){
+  vLast = null; $("vRes").innerHTML = ""; $("vGo").hidden = true; $("vHint").textContent = "";
+  if(!text || !text.trim()) return;
+  const r = VOICE.parse(text, vCtx());
+  if(!r.ok){ $("vRes").innerHTML = '<div class="vsum bad"><div class="meta">I could not find an amount. Try again, for example “spent 850 on dinner”.</div></div>'; return; }
+  const ledgerNeedsPerson = ["lent","borrowed","paid","got"].includes(r.kind) && !r.person;
+  vLast = r;
+  $("vRes").innerHTML = `<div class="vsum"><div class="big">${esc(S.settings.cur)} ${esc(r.amount.toLocaleString())}</div><div class="meta">${esc(vDescribe(r))}</div></div>`;
+  $("vHint").textContent = (r.multi ? "I heard more than one number and used the largest. " : "") + (ledgerNeedsPerson ? "I didn't catch a name; you can add it on the next screen." : "You can fix anything on the next screen.");
+  $("vGo").hidden = false;
+}
+function vApply(){
+  const r = vLast; if(!r) return; closeVoice();
+  if(["in","out","xfer"].includes(r.kind)){
+    openSheet(null, r.kind); setTxType(r.kind);
+    $("fAmt").value = r.amount; $("fDesc").value = r.desc || (r.kind==="xfer" ? "Transfer" : "");
+    if(r.date) $("fDate").value = r.date;
+    if(r.acc && acc(r.acc)) $("fAcc").value = r.acc;
+    if(r.kind==="xfer" && r.to && acc(r.to)) $("fTo").value = r.to;
+    autoCat(); refreshChips();
+  } else {
+    curPerson = null; show("people"); renderDebts();
+    const dt = $("debtForm").closest("details"); dt.open = true; setDebtKind(r.kind);
+    $("dWho").value = r.person || ""; $("dAmt").value = r.amount; if(r.date) $("dDate").value = r.date;
+    if(r.acc && acc(r.acc)) $("dAcc").value = r.acc;
+    setDebtKind(r.kind);
+    setTimeout(()=>dt.scrollIntoView({behavior:"smooth",block:"center"}),50);
+  }
+  toast("Check the details, then tap Add to save.");
+}
+async function vStart(){
+  if(vOn){ vStop(); return; }
+  $("vTx").textContent = ""; vRender(""); const lang = vLang==="ur" ? "ur-PK" : "en-IN";
+  const done = t => { vStop(); $("vTx").textContent = t || ""; $("vType").value = t || ""; vRender(t); if(!t) $("vHint").textContent = "I didn't hear anything. Tap the mic and try again, or type it below."; };
+  const plug = vPlug();
+  try{
+    if(plug){
+      const av = await plug.available(); if(!av.available) throw new Error("na");
+      const pm = await plug.requestPermissions(); if(pm.speechRecognition && pm.speechRecognition!=="granted") throw new Error("denied");
+      vOn = true; $("vMic").classList.add("on"); let best = "";
+      const arm = () => { clearTimeout(vTimer); vTimer = setTimeout(()=>done(best), 2500); };
+      await plug.removeAllListeners();
+      plug.addListener("partialResults", d => { const m = d.matches||[]; best = pickBest(m); $("vTx").textContent = best; arm(); });
+      vHard = setTimeout(()=>done(best), 15000);
+      await plug.start({language:lang, maxResults:5, partialResults:true, popup:false});
+      return;
+    }
+    const C = vWebCtor(); if(!C) throw new Error("na");
+    const rec = new C(); vRec = rec; rec.lang = lang; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+    let best = ""; vOn = true; $("vMic").classList.add("on");
+    rec.onresult = ev => { const res = ev.results[ev.results.length-1]; const alts = []; for(let i=0;i<res.length;i++) alts.push(res[i].transcript); best = pickBest(alts); $("vTx").textContent = best; };
+    rec.onend = () => { if(vOn) done(best); };
+    rec.onerror = ev => { vStop(); $("vHint").textContent = ev.error==="not-allowed" ? "Microphone permission is off. Allow it in settings, or type below." : "Voice didn't work here. You can type it below."; };
+    vHard = setTimeout(()=>done(best), 15000);
+    rec.start();
+  }catch(e){
+    vStop(); $("vHint").textContent = (e && e.message==="denied") ? "Microphone permission is off. Allow it in your phone settings, or type below." : "Voice input isn't available on this device. Type it below instead.";
+  }
+}
+/* of the heard alternatives, prefer one that parses to an amount */
+function pickBest(list){ for(const t of list){ if(t && VOICE.parse(t,vCtx()).ok) return t; } return list[0]||""; }
+$("micBtn").onclick = () => { vShow(); vSetLang(vLang); $("vTx").textContent=""; $("vType").value=""; vRender(""); $("vHint").textContent=""; vStart(); };
+$("vClose").onclick = closeVoice; $("vScrim").onclick = closeVoice; $("vMic").onclick = vStart;
+document.querySelectorAll("[data-vl]").forEach(b=>b.onclick=()=>{ vSetLang(b.dataset.vl); if(vOn){ vStop(); vStart(); } });
+$("vType").addEventListener("input", e => { $("vTx").textContent = e.target.value; vRender(e.target.value); });
+$("vGo").onclick = vApply;
 </script>
 
 <script>
