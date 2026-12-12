@@ -1852,9 +1852,9 @@ async function cUnlocked(raw, ex){
 }
 function cApply(){
   try { localStorage.setItem("bachat-pre-restore", JSON.stringify(S)); } catch(e){}
-  const at = cState.at, n = cState.state.txns.length; replaceState(cState.state, "Restored from the cloud"); cloud.last = at; cloud.dirty = false; cloud.has = true; cSave(); cState = null; cGo("in", "Signed in. Your data is back."); toast(`Restored your backup from ${fmtT(at)} (${n} transactions)`); }
+  const at = cState.at, n = cState.state.txns.length; replaceState(cState.state, "Restored from the cloud"); cloud.last = at; cloud.dirty = false; cloud.conflict = false; cloud.has = true; cSave(); cState = null; cGo("in", "Signed in. Your data is back."); toast(`Restored your backup from ${fmtT(at)} (${n} transactions)`); }
 $("cUseCloud").onclick = () => { if(cState) cApply(); };
-$("cKeepPhone").onclick = async () => { cState = null; cGo("in"); await cPush(false, true); };
+$("cKeepPhone").onclick = async () => { cState = null; cloud.conflict = false; cGo("in"); await cPush(false, true); };
 $("cRcCopy").onclick = async () => { try { await navigator.clipboard.writeText(cPend.rc); cMsg("Code copied."); } catch(e){ cMsg("Select the code and copy it.", true); } };
 $("cRcGo").onclick = async () => {
   if(!$("cRcOk").checked){ cMsg("Tick the box once the code is saved.", true); return; }
@@ -1879,13 +1879,13 @@ async function cPush(auto, force){
   if(cBusy || !cKey) return; cBusy = true; cloud.dirty = false;
   try {
     const ex = await fsGet();
-    if(ex && cloud.last && ex.at > cloud.last && !force){ if(auto){ cMsg("Your cloud copy changed on another device. Open Cloud backup to choose what to keep.", true); cloud.auto = false; cSave(); cRender(); } else { cCloudDoc = ex; const st = await openState(ex.blob, cKey); cState = {state:st, at:ex.at}; $("cChoiceTxt").textContent = `Another device saved a newer backup (${fmtT(ex.at)}, ${st.txns.length} transactions). This phone has ${S.txns.length}. Which one do you want to keep?`; cGo("choice"); } return; }
-    cloud.last = await fsPut({blob:await sealState()}); cloud.has = true; cSave(); cRender(); cChip();
+    if(ex && cloud.last && ex.at > cloud.last && !force){ if(auto){ cloud.conflict = true; cSave(); cRender(); cChip(); toast("Another phone saved newer data. Open Backup to choose which to keep."); } else { cCloudDoc = ex; const st = await openState(ex.blob, cKey); cState = {state:st, at:ex.at}; $("cChoiceTxt").textContent = `Another device saved a newer backup (${fmtT(ex.at)}, ${st.txns.length} transactions). This phone has ${S.txns.length}. Which one do you want to keep?`; cGo("choice"); } return; }
+    cloud.last = await fsPut({blob:await sealState()}); cloud.has = true; cloud.conflict = false; cSave(); cRender(); cChip();
     if(!auto) cMsg("Backed up and locked.");
   } catch(e){ cloud.dirty = true; cSave(); if(!auto) cMsg(e.message, true); }
   finally { cBusy = false; cChip(); }
 }
-function cSchedule(){ if(!CLOUD.apiKey || !cloud.refresh || !cloud.auto || !cKey || !cloud.last || cStage!=="in") return; clearTimeout(cTimer); cTimer = setTimeout(()=>cPush(true), 20000); }
+function cSchedule(){ if(!CLOUD.apiKey || !cloud.refresh || !cloud.auto || cloud.conflict || !cKey || !cloud.last || cStage!=="in") return; clearTimeout(cTimer); cTimer = setTimeout(()=>cPush(true), 20000); }
 
 $("cForm").addEventListener("submit", async e => { e.preventDefault(); await cAuth("signInWithPassword"); });
 $("cCreate").onclick = async () => { if($("cForm").reportValidity()) await cAuth("signUp"); };
@@ -1926,6 +1926,7 @@ function cChip(){
   let t = "", k = "";
   if(CLOUD.apiKey && cloud.refresh && cKey){
     if(!cloud.last){ t = "Cloud backup not started. Tap to finish setting it up"; k = "warn"; }
+    else if(cloud.conflict){ t = "Backup paused: another phone saved newer data. Tap to choose"; k = "warn"; }
     else if(!cloud.auto){ t = "Auto-backup is off · last backup "+fmtT(cloud.last); k = "warn"; }
     else if(cloud.dirty){ t = "Backing up your latest changes… · last backup "+fmtT(cloud.last); k = "ok"; }
     else { t = "Backed up to the cloud · "+fmtT(cloud.last); k = "ok"; }
@@ -1943,6 +1944,7 @@ window.__cr = 1;
   if(cloud.refresh){ if(cloud.stage==="verify"){ cStage = "verify"; $("cVerifyTxt").textContent = `We emailed a confirmation link to ${cloud.email}. Open it (check Spam too), then tap the button below.`; }
     else { const k = await idbGet(); if(k){ cKey = k; cStage = "in"; } else { cloud = {}; cSave(); } } }
   cRender(); cChip(); gateMaybeOpen();
+  if(cloud.conflict && cKey && cStage==="in") cPush(false);
 })();
 
 const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -1950,7 +1952,7 @@ function setGreeting(){ const d=new Date(), h=d.getHours();
   const [w,sub] = h>=4&&h<12 ? ["Subah bakhair","Good morning"] : h>=12&&h<16 ? ["Dopahar bakhair","Good afternoon"] : h>=16&&h<20 ? ["Shaam bakhair","Good evening"] : ["Shab bakhair","Good night"];
   $("greetHi").textContent = w; $("greetDate").textContent = sub+" · "+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
 setInterval(setGreeting, 60000);
-const APP_VERSION = "2.1.0";
+const APP_VERSION = "2.1.1";
 $("appVer").textContent = APP_VERSION;
 const verNum = v => String(v).replace(/^v/,"").split(".").map(n=>parseInt(n)||0);
 const newer = (a,b) => { const x=verNum(a), y=verNum(b); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
@@ -2226,17 +2228,18 @@ async function vStart(){
     if(plug){
       const av = await plug.available(); if(!av.available) throw new Error("na");
       const pm = await plug.requestPermissions(); if(pm.speechRecognition && pm.speechRecognition!=="granted") throw new Error("denied");
-      vOn = true; $("vMic").classList.add("on"); let best = "";
-      const arm = () => { clearTimeout(vTimer); vTimer = setTimeout(()=>done(best), 2500); };
+      vOn = true; $("vMic").classList.add("on"); $("vTx").textContent = "Listening…"; let best = "";
+      const arm = () => { clearTimeout(vTimer); vTimer = setTimeout(()=>{ if(best) done(best); }, 1200); };
       await plug.removeAllListeners();
+      plug.addListener("listeningState", d => { if(d && d.status==="stopped" && vOn && best) done(best); });
       plug.addListener("partialResults", d => { const m = d.matches||[]; best = pickBest(m); $("vTx").textContent = best; arm(); });
-      vHard = setTimeout(()=>done(best), 15000);
+      vHard = setTimeout(()=>done(best), 12000);
       await plug.start({language:lang, maxResults:5, partialResults:true, popup:false});
       return;
     }
     const C = vWebCtor(); if(!C) throw new Error("na");
     const rec = new C(); vRec = rec; rec.lang = lang; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
-    let best = ""; vOn = true; $("vMic").classList.add("on");
+    let best = ""; vOn = true; $("vMic").classList.add("on"); $("vTx").textContent = "Listening…";
     rec.onresult = ev => { const res = ev.results[ev.results.length-1]; const alts = []; for(let i=0;i<res.length;i++) alts.push(res[i].transcript); best = pickBest(alts); $("vTx").textContent = best; };
     rec.onend = () => { if(vOn) done(best); };
     rec.onerror = ev => { vStop(); $("vHint").textContent = ev.error==="not-allowed" ? "Microphone permission is off. Allow it in settings, or type below." : "Voice didn't work here. You can type it below."; };
