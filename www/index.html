@@ -1952,7 +1952,7 @@ function setGreeting(){ const d=new Date(), h=d.getHours();
   const [w,sub] = h>=4&&h<12 ? ["Subah bakhair","Good morning"] : h>=12&&h<16 ? ["Dopahar bakhair","Good afternoon"] : h>=16&&h<20 ? ["Shaam bakhair","Good evening"] : ["Shab bakhair","Good night"];
   $("greetHi").textContent = w; $("greetDate").textContent = sub+" · "+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
 setInterval(setGreeting, 60000);
-const APP_VERSION = "2.1.1";
+const APP_VERSION = "2.1.2";
 $("appVer").textContent = APP_VERSION;
 const verNum = v => String(v).replace(/^v/,"").split(".").map(n=>parseInt(n)||0);
 const newer = (a,b) => { const x=verNum(a), y=verNum(b); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
