@@ -2093,8 +2093,9 @@ const VOICE = (() => {
   const RE = {
     got:/(paid|gave|returned|sent)\s+(me|us)\s+back|got\s+(?:\w+\s+){0,3}back|received\s+(?:\w+\s+){0,3}back|back\s+from\b|wapas\s+(mile|mila|mil\s*gaye|aaye|aya|le\s*liye|liye|li)\b|واپس\s+(ملے|ملا|مل\s*گئے|آئے|لیے)/,
     paid:/pa(id|y)\s+(?:\w+\s+){0,3}back|repa(id|y)|returned\s+(?:to|the)|gave\s+(?:\w+\s+){0,2}back|wapas\s+(kiye|kiya|kar\s*diye|kar\s*diya|diye|diya|di)\b|واپس\s+(کیے|کیا|کر\s*دیے|کر\s*دیا|دیے|دیا|دی)/,
+    owed:/\bowes?\s+(me|us)\b|\bowed\s+(to\s+me|by)\b|\bdue\s+(from|to\s+me)\b|\bunpaid\b|\b(pending|outstanding)\s+(payment|amount|invoice|balance)\b|\bmujhe\b.*\b(dene|dena|denay)\b|\bbaqaya\b|\bbaqi\b|مجھے.*(دینے|دینا)|واجب\s+الادا|\bbaqaya\b/,
     borrowed:/borrow|took\s+(a\s+)?loan|loan\s+from|(udhaar|udhar|qarz|karz)\s+(liya|liye|li|lia)\b|ادھار\s+(لیا|لیے|لی)|قرض\s+(لیا|لیے|لی)|\bse\b.*\b(liye|liya|li)\b|سے.*(لیے|لیا|لی)\b/,
-    lent:/\blent\b|\blend\b|loaned|gave\s+(a\s+)?loan|gave\b.*\bloan\b|(udhaar|udhar|qarz|karz)\s+(diya|diye|di|dia)\b|ادھار\s+(دیا|دیے|دی)|قرض\s+(دیا|دیے|دی)/,
+    lent:/\blent\b|\blend(s|ing)?\b|\blending\b|loaned|gave\s+(a\s+)?loan|gave\b.*\bloan\b|(udhaar|udhar|qarz|karz)\s+(diya|diye|di|dia)\b|ادھار\s+(دیا|دیے|دی)|قرض\s+(دیا|دیے|دی)/,
     lentKo:/\bko\b.*\b(diye|diya|di|dia)\b|کو.*(دیے|دیا|دی)\b|\bgave\s+\w+\s+(?:rs\.?\s*)?\d|\bgave\b.*\bto\b/,
     income:/salary|earn(ed)?|income|received|got\s+paid|bonus|credited|freelance|commission|profit|deposit(ed)?|\bgot\b|(mila|mile|mili)\b|تنخواہ|آمدنی|کمائے|کمایا|ملے|ملا\b/,
     xfer:/transfer|moved?\b|منتقل|ٹرانسفر/
@@ -2132,6 +2133,7 @@ const VOICE = (() => {
     let kind = "out";
     if(RE.got.test(low)) kind = "got";
     else if(RE.paid.test(low)) kind = "paid";
+    else if(RE.owed.test(low)) kind = "owed";
     else if(RE.borrowed.test(low)) kind = "borrowed";
     else if(RE.lent.test(low)) kind = "lent";
     else if(RE.xfer.test(low)) kind = "xfer";
@@ -2142,9 +2144,9 @@ const VOICE = (() => {
     if(kind==="out" && RE.lentKo.test(low) && person) kind = "lent";
     if(kind==="out" && accHits.length>=2 && /\b(to|into)\b|\bmein\b|میں/.test(low)) kind = "xfer";
     // person for ledger kinds
-    const ledger = ["lent","borrowed","paid","got"].includes(kind);
+    const ledger = ["lent","borrowed","paid","got","owed"].includes(kind);
     if(ledger && !person){
-      const m = text.match(/\b(?:to|from|with|for)\s+([A-Za-z؀-ۿ]+(?:\s+[A-Za-z؀-ۿ]+)?)/i) || text.match(/([A-Za-z؀-ۿ]+)\s+(?:ko|se|ne|کو|سے|نے)\b/);
+      const m = (kind==="owed" && text.match(/([A-Za-z\u0600-\u06FF]+(?:\s+[A-Za-z\u0600-\u06FF]+)?)\s+(?:owes?|ko|se|ne)\b/i)) || text.match(/\b(?:to|from|with|for)\s+([A-Za-z؀-ۿ]+(?:\s+[A-Za-z؀-ۿ]+)?)/i) || text.match(/([A-Za-z؀-ۿ]+)\s+(?:ko|se|ne|کو|سے|نے)\b/);
       if(m){ const words = m[1].split(/\s+/).filter(w=>!STOP.has(w.toLowerCase()) && !(w.toLowerCase() in UNIT) && !(w.toLowerCase() in MULT) && !TYPEW.test(w.toLowerCase())); if(words.length) person = cap(words.slice(0,2).join(" ")); }
     }
     res.kind = kind; res.person = ledger ? person : null;
@@ -2167,7 +2169,6 @@ const VOICE = (() => {
   }
   return {parse, runs, tokens};
 })();
-
 /* ---------- voice entry UI ---------- */
 let vLang = "en", vOn = false, vRec = null, vTimer = null, vHard = null, vLast = null;
 try{ vLang = localStorage.getItem("bachat-vlang")==="ur" ? "ur" : "en"; }catch(e){}
@@ -2182,9 +2183,9 @@ function vStop(){ clearTimeout(vTimer); clearTimeout(vHard); vOn=false; $("vMic"
   try{ const p=vPlug(); if(p && p.stop) p.stop(); }catch(e){} try{ if(vRec) vRec.stop(); }catch(e){} vRec=null; }
 function vDescribe(r){
   const nm = id => (S.accounts.find(a=>a.id===id)||{}).n || "";
-  const label = {out:"Expense",in:"Income",xfer:"Transfer",lent:"You lent",borrowed:"You borrowed",paid:"You paid back",got:"They paid you back"}[r.kind];
+  const label = {out:"Expense",in:"Income",xfer:"Transfer",lent:"You lent",borrowed:"You borrowed",paid:"You paid back",got:"They paid you back",owed:"They owe you"}[r.kind];
   let m = [label];
-  if(r.person) m.push(r.person); if(r.desc) m.push(r.desc);
+  if(r.person) m.push(r.person); if(r.desc && ["out","in","xfer"].includes(r.kind)) m.push(r.desc);
   if(r.kind==="xfer" && r.acc && r.to) m.push(nm(r.acc)+" → "+nm(r.to)); else if(r.acc) m.push(nm(r.acc));
   if(r.date) m.push(r.date);
   return m.join(" · ");
@@ -2194,7 +2195,7 @@ function vRender(text){
   if(!text || !text.trim()) return;
   const r = VOICE.parse(text, vCtx());
   if(!r.ok){ $("vRes").innerHTML = '<div class="vsum bad"><div class="meta">I could not find an amount. Try again, for example “spent 850 on dinner”.</div></div>'; return; }
-  const ledgerNeedsPerson = ["lent","borrowed","paid","got"].includes(r.kind) && !r.person;
+  const ledgerNeedsPerson = ["lent","borrowed","paid","got","owed"].includes(r.kind) && !r.person;
   vLast = r;
   $("vRes").innerHTML = `<div class="vsum"><div class="big">${esc(S.settings.cur)} ${esc(r.amount.toLocaleString())}</div><div class="meta">${esc(vDescribe(r))}</div></div>`;
   $("vHint").textContent = (r.multi ? "I heard more than one number and used the largest. " : "") + (ledgerNeedsPerson ? "I didn't catch a name; you can add it on the next screen." : "You can fix anything on the next screen.");

@@ -1852,9 +1852,9 @@ async function cUnlocked(raw, ex){
 }
 function cApply(){
   try { localStorage.setItem("bachat-pre-restore", JSON.stringify(S)); } catch(e){}
-  const at = cState.at, n = cState.state.txns.length; replaceState(cState.state, "Restored from the cloud"); cloud.last = at; cloud.dirty = false; cloud.has = true; cSave(); cState = null; cGo("in", "Signed in. Your data is back."); toast(`Restored your backup from ${fmtT(at)} (${n} transactions)`); }
+  const at = cState.at, n = cState.state.txns.length; replaceState(cState.state, "Restored from the cloud"); cloud.last = at; cloud.dirty = false; cloud.conflict = false; cloud.has = true; cSave(); cState = null; cGo("in", "Signed in. Your data is back."); toast(`Restored your backup from ${fmtT(at)} (${n} transactions)`); }
 $("cUseCloud").onclick = () => { if(cState) cApply(); };
-$("cKeepPhone").onclick = async () => { cState = null; cGo("in"); await cPush(false, true); };
+$("cKeepPhone").onclick = async () => { cState = null; cloud.conflict = false; cGo("in"); await cPush(false, true); };
 $("cRcCopy").onclick = async () => { try { await navigator.clipboard.writeText(cPend.rc); cMsg("Code copied."); } catch(e){ cMsg("Select the code and copy it.", true); } };
 $("cRcGo").onclick = async () => {
   if(!$("cRcOk").checked){ cMsg("Tick the box once the code is saved.", true); return; }
@@ -1879,13 +1879,13 @@ async function cPush(auto, force){
   if(cBusy || !cKey) return; cBusy = true; cloud.dirty = false;
   try {
     const ex = await fsGet();
-    if(ex && cloud.last && ex.at > cloud.last && !force){ if(auto){ cMsg("Your cloud copy changed on another device. Open Cloud backup to choose what to keep.", true); cloud.auto = false; cSave(); cRender(); } else { cCloudDoc = ex; const st = await openState(ex.blob, cKey); cState = {state:st, at:ex.at}; $("cChoiceTxt").textContent = `Another device saved a newer backup (${fmtT(ex.at)}, ${st.txns.length} transactions). This phone has ${S.txns.length}. Which one do you want to keep?`; cGo("choice"); } return; }
-    cloud.last = await fsPut({blob:await sealState()}); cloud.has = true; cSave(); cRender(); cChip();
+    if(ex && cloud.last && ex.at > cloud.last && !force){ if(auto){ cloud.conflict = true; cSave(); cRender(); cChip(); toast("Another phone saved newer data. Open Backup to choose which to keep."); } else { cCloudDoc = ex; const st = await openState(ex.blob, cKey); cState = {state:st, at:ex.at}; $("cChoiceTxt").textContent = `Another device saved a newer backup (${fmtT(ex.at)}, ${st.txns.length} transactions). This phone has ${S.txns.length}. Which one do you want to keep?`; cGo("choice"); } return; }
+    cloud.last = await fsPut({blob:await sealState()}); cloud.has = true; cloud.conflict = false; cSave(); cRender(); cChip();
     if(!auto) cMsg("Backed up and locked.");
   } catch(e){ cloud.dirty = true; cSave(); if(!auto) cMsg(e.message, true); }
   finally { cBusy = false; cChip(); }
 }
-function cSchedule(){ if(!CLOUD.apiKey || !cloud.refresh || !cloud.auto || !cKey || !cloud.last || cStage!=="in") return; clearTimeout(cTimer); cTimer = setTimeout(()=>cPush(true), 20000); }
+function cSchedule(){ if(!CLOUD.apiKey || !cloud.refresh || !cloud.auto || cloud.conflict || !cKey || !cloud.last || cStage!=="in") return; clearTimeout(cTimer); cTimer = setTimeout(()=>cPush(true), 20000); }
 
 $("cForm").addEventListener("submit", async e => { e.preventDefault(); await cAuth("signInWithPassword"); });
 $("cCreate").onclick = async () => { if($("cForm").reportValidity()) await cAuth("signUp"); };
@@ -1926,6 +1926,7 @@ function cChip(){
   let t = "", k = "";
   if(CLOUD.apiKey && cloud.refresh && cKey){
     if(!cloud.last){ t = "Cloud backup not started. Tap to finish setting it up"; k = "warn"; }
+    else if(cloud.conflict){ t = "Backup paused: another phone saved newer data. Tap to choose"; k = "warn"; }
     else if(!cloud.auto){ t = "Auto-backup is off · last backup "+fmtT(cloud.last); k = "warn"; }
     else if(cloud.dirty){ t = "Backing up your latest changes… · last backup "+fmtT(cloud.last); k = "ok"; }
     else { t = "Backed up to the cloud · "+fmtT(cloud.last); k = "ok"; }
@@ -1943,6 +1944,7 @@ window.__cr = 1;
   if(cloud.refresh){ if(cloud.stage==="verify"){ cStage = "verify"; $("cVerifyTxt").textContent = `We emailed a confirmation link to ${cloud.email}. Open it (check Spam too), then tap the button below.`; }
     else { const k = await idbGet(); if(k){ cKey = k; cStage = "in"; } else { cloud = {}; cSave(); } } }
   cRender(); cChip(); gateMaybeOpen();
+  if(cloud.conflict && cKey && cStage==="in") cPush(false);
 })();
 
 const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -1950,7 +1952,7 @@ function setGreeting(){ const d=new Date(), h=d.getHours();
   const [w,sub] = h>=4&&h<12 ? ["Subah bakhair","Good morning"] : h>=12&&h<16 ? ["Dopahar bakhair","Good afternoon"] : h>=16&&h<20 ? ["Shaam bakhair","Good evening"] : ["Shab bakhair","Good night"];
   $("greetHi").textContent = w; $("greetDate").textContent = sub+" · "+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
 setInterval(setGreeting, 60000);
-const APP_VERSION = "2.1.0";
+const APP_VERSION = "2.1.1";
 $("appVer").textContent = APP_VERSION;
 const verNum = v => String(v).replace(/^v/,"").split(".").map(n=>parseInt(n)||0);
 const newer = (a,b) => { const x=verNum(a), y=verNum(b); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
@@ -2091,8 +2093,9 @@ const VOICE = (() => {
   const RE = {
     got:/(paid|gave|returned|sent)\s+(me|us)\s+back|got\s+(?:\w+\s+){0,3}back|received\s+(?:\w+\s+){0,3}back|back\s+from\b|wapas\s+(mile|mila|mil\s*gaye|aaye|aya|le\s*liye|liye|li)\b|واپس\s+(ملے|ملا|مل\s*گئے|آئے|لیے)/,
     paid:/pa(id|y)\s+(?:\w+\s+){0,3}back|repa(id|y)|returned\s+(?:to|the)|gave\s+(?:\w+\s+){0,2}back|wapas\s+(kiye|kiya|kar\s*diye|kar\s*diya|diye|diya|di)\b|واپس\s+(کیے|کیا|کر\s*دیے|کر\s*دیا|دیے|دیا|دی)/,
+    owed:/\bowes?\s+(me|us)\b|\bowed\s+(to\s+me|by)\b|\bdue\s+(from|to\s+me)\b|\bunpaid\b|\b(pending|outstanding)\s+(payment|amount|invoice|balance)\b|\bmujhe\b.*\b(dene|dena|denay)\b|\bbaqaya\b|\bbaqi\b|مجھے.*(دینے|دینا)|واجب\s+الادا|\bbaqaya\b/,
     borrowed:/borrow|took\s+(a\s+)?loan|loan\s+from|(udhaar|udhar|qarz|karz)\s+(liya|liye|li|lia)\b|ادھار\s+(لیا|لیے|لی)|قرض\s+(لیا|لیے|لی)|\bse\b.*\b(liye|liya|li)\b|سے.*(لیے|لیا|لی)\b/,
-    lent:/\blent\b|\blend\b|loaned|gave\s+(a\s+)?loan|gave\b.*\bloan\b|(udhaar|udhar|qarz|karz)\s+(diya|diye|di|dia)\b|ادھار\s+(دیا|دیے|دی)|قرض\s+(دیا|دیے|دی)/,
+    lent:/\blent\b|\blend(s|ing)?\b|\blending\b|loaned|gave\s+(a\s+)?loan|gave\b.*\bloan\b|(udhaar|udhar|qarz|karz)\s+(diya|diye|di|dia)\b|ادھار\s+(دیا|دیے|دی)|قرض\s+(دیا|دیے|دی)/,
     lentKo:/\bko\b.*\b(diye|diya|di|dia)\b|کو.*(دیے|دیا|دی)\b|\bgave\s+\w+\s+(?:rs\.?\s*)?\d|\bgave\b.*\bto\b/,
     income:/salary|earn(ed)?|income|received|got\s+paid|bonus|credited|freelance|commission|profit|deposit(ed)?|\bgot\b|(mila|mile|mili)\b|تنخواہ|آمدنی|کمائے|کمایا|ملے|ملا\b/,
     xfer:/transfer|moved?\b|منتقل|ٹرانسفر/
@@ -2130,6 +2133,7 @@ const VOICE = (() => {
     let kind = "out";
     if(RE.got.test(low)) kind = "got";
     else if(RE.paid.test(low)) kind = "paid";
+    else if(RE.owed.test(low)) kind = "owed";
     else if(RE.borrowed.test(low)) kind = "borrowed";
     else if(RE.lent.test(low)) kind = "lent";
     else if(RE.xfer.test(low)) kind = "xfer";
@@ -2140,9 +2144,9 @@ const VOICE = (() => {
     if(kind==="out" && RE.lentKo.test(low) && person) kind = "lent";
     if(kind==="out" && accHits.length>=2 && /\b(to|into)\b|\bmein\b|میں/.test(low)) kind = "xfer";
     // person for ledger kinds
-    const ledger = ["lent","borrowed","paid","got"].includes(kind);
+    const ledger = ["lent","borrowed","paid","got","owed"].includes(kind);
     if(ledger && !person){
-      const m = text.match(/\b(?:to|from|with|for)\s+([A-Za-z؀-ۿ]+(?:\s+[A-Za-z؀-ۿ]+)?)/i) || text.match(/([A-Za-z؀-ۿ]+)\s+(?:ko|se|ne|کو|سے|نے)\b/);
+      const m = (kind==="owed" && text.match(/([A-Za-z\u0600-\u06FF]+(?:\s+[A-Za-z\u0600-\u06FF]+)?)\s+(?:owes?|ko|se|ne)\b/i)) || text.match(/\b(?:to|from|with|for)\s+([A-Za-z؀-ۿ]+(?:\s+[A-Za-z؀-ۿ]+)?)/i) || text.match(/([A-Za-z؀-ۿ]+)\s+(?:ko|se|ne|کو|سے|نے)\b/);
       if(m){ const words = m[1].split(/\s+/).filter(w=>!STOP.has(w.toLowerCase()) && !(w.toLowerCase() in UNIT) && !(w.toLowerCase() in MULT) && !TYPEW.test(w.toLowerCase())); if(words.length) person = cap(words.slice(0,2).join(" ")); }
     }
     res.kind = kind; res.person = ledger ? person : null;
@@ -2165,7 +2169,6 @@ const VOICE = (() => {
   }
   return {parse, runs, tokens};
 })();
-
 /* ---------- voice entry UI ---------- */
 let vLang = "en", vOn = false, vRec = null, vTimer = null, vHard = null, vLast = null;
 try{ vLang = localStorage.getItem("bachat-vlang")==="ur" ? "ur" : "en"; }catch(e){}
@@ -2180,9 +2183,9 @@ function vStop(){ clearTimeout(vTimer); clearTimeout(vHard); vOn=false; $("vMic"
   try{ const p=vPlug(); if(p && p.stop) p.stop(); }catch(e){} try{ if(vRec) vRec.stop(); }catch(e){} vRec=null; }
 function vDescribe(r){
   const nm = id => (S.accounts.find(a=>a.id===id)||{}).n || "";
-  const label = {out:"Expense",in:"Income",xfer:"Transfer",lent:"You lent",borrowed:"You borrowed",paid:"You paid back",got:"They paid you back"}[r.kind];
+  const label = {out:"Expense",in:"Income",xfer:"Transfer",lent:"You lent",borrowed:"You borrowed",paid:"You paid back",got:"They paid you back",owed:"They owe you"}[r.kind];
   let m = [label];
-  if(r.person) m.push(r.person); if(r.desc) m.push(r.desc);
+  if(r.person) m.push(r.person); if(r.desc && ["out","in","xfer"].includes(r.kind)) m.push(r.desc);
   if(r.kind==="xfer" && r.acc && r.to) m.push(nm(r.acc)+" → "+nm(r.to)); else if(r.acc) m.push(nm(r.acc));
   if(r.date) m.push(r.date);
   return m.join(" · ");
@@ -2192,7 +2195,7 @@ function vRender(text){
   if(!text || !text.trim()) return;
   const r = VOICE.parse(text, vCtx());
   if(!r.ok){ $("vRes").innerHTML = '<div class="vsum bad"><div class="meta">I could not find an amount. Try again, for example “spent 850 on dinner”.</div></div>'; return; }
-  const ledgerNeedsPerson = ["lent","borrowed","paid","got"].includes(r.kind) && !r.person;
+  const ledgerNeedsPerson = ["lent","borrowed","paid","got","owed"].includes(r.kind) && !r.person;
   vLast = r;
   $("vRes").innerHTML = `<div class="vsum"><div class="big">${esc(S.settings.cur)} ${esc(r.amount.toLocaleString())}</div><div class="meta">${esc(vDescribe(r))}</div></div>`;
   $("vHint").textContent = (r.multi ? "I heard more than one number and used the largest. " : "") + (ledgerNeedsPerson ? "I didn't catch a name; you can add it on the next screen." : "You can fix anything on the next screen.");
@@ -2226,17 +2229,18 @@ async function vStart(){
     if(plug){
       const av = await plug.available(); if(!av.available) throw new Error("na");
       const pm = await plug.requestPermissions(); if(pm.speechRecognition && pm.speechRecognition!=="granted") throw new Error("denied");
-      vOn = true; $("vMic").classList.add("on"); let best = "";
-      const arm = () => { clearTimeout(vTimer); vTimer = setTimeout(()=>done(best), 2500); };
+      vOn = true; $("vMic").classList.add("on"); $("vTx").textContent = "Listening…"; let best = "";
+      const arm = () => { clearTimeout(vTimer); vTimer = setTimeout(()=>{ if(best) done(best); }, 1200); };
       await plug.removeAllListeners();
+      plug.addListener("listeningState", d => { if(d && d.status==="stopped" && vOn && best) done(best); });
       plug.addListener("partialResults", d => { const m = d.matches||[]; best = pickBest(m); $("vTx").textContent = best; arm(); });
-      vHard = setTimeout(()=>done(best), 15000);
+      vHard = setTimeout(()=>done(best), 12000);
       await plug.start({language:lang, maxResults:5, partialResults:true, popup:false});
       return;
     }
     const C = vWebCtor(); if(!C) throw new Error("na");
     const rec = new C(); vRec = rec; rec.lang = lang; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
-    let best = ""; vOn = true; $("vMic").classList.add("on");
+    let best = ""; vOn = true; $("vMic").classList.add("on"); $("vTx").textContent = "Listening…";
     rec.onresult = ev => { const res = ev.results[ev.results.length-1]; const alts = []; for(let i=0;i<res.length;i++) alts.push(res[i].transcript); best = pickBest(alts); $("vTx").textContent = best; };
     rec.onend = () => { if(vOn) done(best); };
     rec.onerror = ev => { vStop(); $("vHint").textContent = ev.error==="not-allowed" ? "Microphone permission is off. Allow it in settings, or type below." : "Voice didn't work here. You can type it below."; };
