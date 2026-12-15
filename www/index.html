@@ -392,6 +392,10 @@ details.addbox[open] summary{margin-bottom:10px}
       <div class="panel-head"><h2>Accounts</h2><button class="btn ghost sm" data-go="accounts" type="button">Manage</button></div>
       <div id="accList"></div>
     </div>
+    <div class="panel" id="invPanel">
+      <div class="panel-head"><h2>Investments</h2><button class="btn ghost sm" data-go="accounts" type="button">Manage</button></div>
+      <div id="invList"></div>
+    </div>
     <div class="panel">
       <div class="panel-head"><h2>Budgets</h2><button class="btn ghost sm" data-go="budgets" type="button">See all</button></div>
       <div id="homeBudgets"></div>
@@ -499,13 +503,28 @@ details.addbox[open] summary{margin-bottom:10px}
         <form class="add" id="accForm">
           <div class="full actions"><button type="button" class="btn line sm" data-accbank="new">Pick a bank or wallet</button><span class="sub" id="aBankNote"></span></div>
           <label class="full">Name<input id="aName" required placeholder="e.g. HBL Current, Easypaisa"></label>
-          <label>Type<select id="aType"><option value="cash">Cash</option><option value="bank">Bank</option><option value="wallet">Mobile wallet</option><option value="savings">Savings</option><option value="invest">Investment</option></select></label>
+          <label>Type<select id="aType"><option value="cash">Cash</option><option value="bank">Bank</option><option value="wallet">Mobile wallet</option><option value="savings">Savings</option></select></label>
           <label>Current balance<input id="aOpen" type="number" step="any" required inputmode="decimal" value="0"></label>
           <button class="btn full" type="submit">Add account</button>
         </form>
       </details>
     </div>
-    <p class="note">Switch off "In total" for money you don't want counted in your total balance, like savings or investments.</p>
+    <p class="note">Switch off "In total" for money you don't want counted in your total balance, like savings.</p>
+    <div class="panel" id="invSection">
+      <div class="panel-head"><h2>Investments</h2></div>
+      <p class="sub" style="margin:0 0 8px">Mutual funds, stocks, gold and silver. They stay out of your total balance.</p>
+      <div class="totals" id="invTotals" style="margin-bottom:4px"></div>
+      <div id="invManage"></div>
+      <details class="addbox" id="invAdd">
+        <summary>+ Add investment</summary>
+        <form class="add" id="invForm">
+          <label class="full">Name<input id="iName" required placeholder="e.g. Meezan Mutual Fund, PSX stocks, Gold 5 tola"></label>
+          <label>Kind<select id="iKind"><option value="mf">Mutual fund</option><option value="stock">Stocks</option><option value="gold">Gold</option><option value="silver">Silver</option><option value="other">Other</option></select></label>
+          <label>Current value<input id="iOpen" type="number" step="any" required inputmode="decimal" value="0"></label>
+          <button class="btn full" type="submit">Add investment</button>
+        </form>
+      </details>
+    </div>
   </section>
 
   <!-- BUDGETS -->
@@ -663,6 +682,8 @@ details.addbox[open] summary{margin-bottom:10px}
       <div class="set"><div class="mid"><b>Passcode lock</b><small>Ask for a 4-digit code when Bachat opens</small></div><button class="switch" id="pinSwitch" role="switch" aria-checked="false" aria-label="Passcode lock" type="button"></button></div>
       <div class="set" id="pinSetRow" hidden><div class="mid"><b>Choose a passcode</b><small>It keeps other people using this phone out. It doesn't encrypt anything.</small></div>
         <input id="pinNew" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="4 digits" style="width:110px" aria-label="New passcode"><button class="btn sm" id="pinSave" type="button">Turn on</button></div>
+      <div class="set"><div class="mid"><b>Payment reminders</b><small id="remSub">A notification the day before each recurring payment</small></div><button class="switch" id="remSwitch" role="switch" aria-checked="true" aria-label="Payment reminders" type="button"></button></div>
+      <div class="set" id="remTimeRow"><div class="mid"><b>Reminder time</b><small>When the notification arrives</small></div><select id="remHr" aria-label="Reminder time"></select></div>
       <div class="set"><div class="mid"><b>Appearance</b><small>Light, dark, or follow your phone</small></div><select id="sTheme" aria-label="Appearance"><option value="system">Same as phone</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
       <div class="set"><div class="mid"><b>Currency</b><small>Symbol shown next to amounts</small></div><select id="sCur" aria-label="Currency"></select></div>
       <div class="set"><div class="mid"><b>Financial year</b><small>Starting month, used in Insights</small></div><select id="sFy" aria-label="Financial year start"></select></div>
@@ -894,6 +915,8 @@ function refreshChips(){
 }
 const ACC_COL = {cash:"--c6",bank:"--c2",wallet:"--c4",savings:"--c1",invest:"--c3"};
 const ACC_TYPE = {cash:"Cash",bank:"Bank",wallet:"Mobile wallet",savings:"Savings",invest:"Investment"};
+const INV_KIND = {mf:"Mutual fund",stock:"Stocks",gold:"Gold",silver:"Silver",other:"Investment"};
+const accLabel = a => a.type==="invest" ? (INV_KIND[a.inv]||"Investment") : (ACC_TYPE[a.type]||"Account");
 const CURS = [["Rs","PKR (Rs)"],["₹","INR (₹)"],["$","USD ($)"],["AED","AED"],["SAR","SAR"],["£","GBP (£)"],["€","EUR (€)"]];
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
@@ -1066,7 +1089,7 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
 if(!S || !Array.isArray(S.txns) || !Array.isArray(S.accounts)) S = sample(); else S = migrate(S);
 const posted = runRecurring(S);
-function save(){ histMap = null; usageCache = null; syncLedger(); if(window.__cr){ if(cloud.refresh && cKey){ cloud.dirty = true; cSave(); } cSchedule(); } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) { toast("Couldn't save in this browser. Copy a backup from Settings."); } }
+function save(){ clearTimeout(window.__remT); window.__remT = setTimeout(()=>{ try{ scheduleReminders(); }catch(e){} }, 1500); histMap = null; usageCache = null; syncLedger(); if(window.__cr){ if(cloud.refresh && cKey){ cloud.dirty = true; cSave(); } cSchedule(); } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) { toast("Couldn't save in this browser. Copy a backup from Settings."); } }
 save();
 
 let showSettled = false, curPerson = null, insMode = "out", prevMain = "home", selYM = thisYM, manageAcc = false, txType = "out", debtKind = "lent", manualCat = false, pendingWO = null, txLimit = 60, showAllBudgets = false, curView = "home";
@@ -1190,8 +1213,9 @@ function render(){
     $("totalBig").textContent = (net>0 && !S.settings.hide ? "+" : "") + rs(net);
     $("totalBig").classList.toggle("minus", net<0);
     $("netLines").innerHTML = `<div><span>In your accounts</span><b>${rs(inAcc)}</b></div><div><span>Others owe you</span><b class="p">${S.settings.hide?"":"+ "}${rs(owedMe)}</b></div><div><span>You owe</span><b class="m">${S.settings.hide?"":"− "}${rs(iOwe).replace("−","")}</b></div>`; }
-  { const ex = S.accounts.filter(a=>a.ex && Math.round(bal[a.id])); $("invNote").hidden = !ex.length;
-    $("invNote").textContent = ex.length ? `Plus ${rs(ex.reduce((s,a)=>s+bal[a.id],0))} in ${ex.map(a=>a.n).join(", ")} (kept out of total)` : ""; }
+  { const ex = S.accounts.filter(a=>a.ex && Math.round(bal[a.id])), iv = ex.filter(a=>a.type==="invest"), ot = ex.filter(a=>a.type!=="invest"); $("invNote").hidden = !ex.length;
+    const parts = []; if(ot.length) parts.push(`${rs(ot.reduce((s,a)=>s+bal[a.id],0))} in ${ot.map(a=>a.n).join(", ")}`); if(iv.length) parts.push(`${rs(iv.reduce((s,a)=>s+bal[a.id],0))} in investments`);
+    $("invNote").textContent = ex.length ? `Plus ${parts.join(" and ")} (kept out of total)` : ""; }
   $("inc").textContent = rs(inc); $("exp").textContent = rs(exp); $("net").textContent = rs(inc-exp);
   $("eyeBtn").innerHTML = svgI(S.settings.hide?"eyeoff":"eye"); $("eyeBtn").setAttribute("aria-pressed", !!S.settings.hide);
   $("eyeBtn").setAttribute("aria-label", S.settings.hide ? "Show balances" : "Hide balances");
@@ -1207,13 +1231,23 @@ function render(){
   setGreeting();
 
   // accounts
-  $("accList").innerHTML = `<div class="acc-scroll">${S.accounts.map(a=>`<button type="button" class="acard" data-accfilter="${a.id}" aria-label="${esc(a.n)} transactions"><span class="ico sm${a.img?" pic":""}" style="background:${accBg(a)}">${accPic(a)}</span><b>${esc(a.n)}</b><small>${ACC_TYPE[a.type]||"Account"}${a.ex?" · not in total":""}</small><span class="amt ${bal[a.id]<0?"neg":""}">${rs(bal[a.id])}</span></button>`).join("")}</div>`;
+  const accs = S.accounts.filter(a=>a.type!=="invest"), invs = S.accounts.filter(a=>a.type==="invest");
+  $("accList").innerHTML = `<div class="acc-scroll">${accs.map(a=>`<button type="button" class="acard" data-accfilter="${a.id}" aria-label="${esc(a.n)} transactions"><span class="ico sm${a.img?" pic":""}" style="background:${accBg(a)}">${accPic(a)}</span><b>${esc(a.n)}</b><small>${accLabel(a)}${a.ex?" · not in total":""}</small><span class="amt ${bal[a.id]<0?"neg":""}">${rs(bal[a.id])}</span></button>`).join("")}</div>`;
+  $("invList").innerHTML = invs.length ? `<div class="acc-scroll">${invs.map(a=>`<button type="button" class="acard" data-accfilter="${a.id}" aria-label="${esc(a.n)} transactions"><span class="ico sm${a.img?" pic":""}" style="background:${accBg(a)}">${accPic(a)}</span><b>${esc(a.n)}</b><small>${accLabel(a)}</small><span class="amt ${bal[a.id]<0?"neg":""}">${rs(bal[a.id])}</span></button>`).join("")}</div><p class="sub" style="margin:8px 0 0">Total invested <b>${rs(invs.reduce((s,a)=>s+bal[a.id],0))}</b> · not in total balance</p>` : `<div class="empty">Track mutual funds, stocks, gold and silver here, away from your accounts. <button type="button" class="btn line sm" data-go="accounts">Add investment</button></div>`;
   if(curView==="accounts"){
-    $("accTotals").innerHTML = `<span>${S.accounts.length} accounts</span><span>Total <b>${rs(S.accounts.filter(a=>!a.ex).reduce((s,a)=>s+bal[a.id],0))}</b></span>`;
-    $("accManage").innerHTML = S.accounts.map(a => {
+    $("invTotals").innerHTML = `<span>${invs.length} ${invs.length===1?"investment":"investments"}</span><span>Value <b>${rs(invs.reduce((s,a)=>s+bal[a.id],0))}</b></span>`;
+    $("invManage").innerHTML = invs.map(a => {
+      const used = S.txns.some(t=>t.acc==a.id||t.to==a.id) || S.recurring.some(r=>r.acc==a.id);
+      return `<div class="row debtrow" style="flex-wrap:wrap"><span class="ico" style="background:${accBg(a)}">${accPic(a)}</span>
+        <div class="mid"><div>${esc(a.n)}</div><small>${accLabel(a)} · ${rs(bal[a.id])}</small></div>
+        <div class="actions"><label class="check"><input type="checkbox" data-accex="${a.id}" ${a.ex?"":"checked"}>In total</label>
+        <button class="del" data-delacc="${a.id}" type="button" ${used?"disabled title=\"Has transactions, so it can't be deleted\"":""} aria-label="Delete ${esc(a.n)}">×</button></div></div>`;
+    }).join("") || `<div class="empty">No investments yet. Add one below.</div>`;
+    $("accTotals").innerHTML = `<span>${accs.length} accounts</span><span>Total <b>${rs(accs.filter(a=>!a.ex).reduce((s,a)=>s+bal[a.id],0))}</b></span>`;
+    $("accManage").innerHTML = accs.map(a => {
       const used = S.txns.some(t=>t.acc==a.id||t.to==a.id) || S.recurring.some(r=>r.acc==a.id);
       return `<div class="row debtrow" style="flex-wrap:wrap"><button type="button" class="ico picbtn${a.img?" pic":""}" data-accbank="${a.id}" style="background:${accBg(a)}" aria-label="Change icon for ${esc(a.n)}">${accPic(a)}</button>
-        <div class="mid"><div>${esc(a.n)}</div><small>${ACC_TYPE[a.type]||"Account"} · ${rs(bal[a.id])}</small></div>
+        <div class="mid"><div>${esc(a.n)}</div><small>${accLabel(a)} · ${rs(bal[a.id])}</small></div>
         <div class="actions"><label class="check"><input type="checkbox" data-accex="${a.id}" ${a.ex?"":"checked"}>In total</label>
         <button class="btn line sm" data-accbank="${a.id}" type="button">Change icon</button>
         <button class="del" data-delacc="${a.id}" type="button" ${used?"disabled title=\"Has transactions, so it can't be deleted\"":""} aria-label="Delete ${esc(a.n)}">×</button></div></div>`;
@@ -1534,6 +1568,11 @@ $("accForm").addEventListener("submit", e => {
   if(pendingBank) na.bank = pendingBank; S.accounts.push(na); pendingBank = null; $("aBankNote").textContent = "";
   save(); e.target.reset(); $("aOpen").value=0; fillSelects(); render(); toast("Account added");
 });
+$("invForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const na = {id:Math.max(0,...S.accounts.map(a=>a.id))+1, n:$("iName").value.trim(), type:"invest", inv:$("iKind").value, opening:Number($("iOpen").value)||0, ex:true};
+  S.accounts.push(na); save(); e.target.reset(); $("iOpen").value=0; fillSelects(); render(); toast("Investment added");
+});
 let recEditId = null;
 function setRType(t){ $("rType").value = t; document.querySelectorAll("[data-rtype]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.rtype===t)); fillRecCat(); }
 function recFreqUI(){ const f=$("rFreq").value; $("rDayLbl").hidden = f==="weekly"; $("rWdLbl").hidden = f!=="weekly"; $("rMoLbl").hidden = f!=="yearly"; $("rDayLbl").firstChild.textContent = f==="yearly" ? "Day" : "Day of month"; }
@@ -1543,6 +1582,7 @@ $("rFreq").addEventListener("change",recFreqUI);
 $("recCancel").onclick = () => recReset();
 recReset(); $("rAcc").value=mainAcc();
 $("recForm").addEventListener("submit", e => {
+  try{ if(remPlug() && remOn()) remAsk(); }catch(_){}
   e.preventDefault();
   const f = $("rFreq").value, day = Math.min(31,Math.max(1,Number($("rDay").value)||1));
   const fields = {d:$("rDesc").value.trim(), a:Number($("rAmt").value), c:$("rCat").value, t:$("rType").value, acc:Number($("rAcc").value), freq:f, day, wd:Number($("rWd").value), mo:Number($("rMo").value)};
@@ -1952,7 +1992,7 @@ function setGreeting(){ const d=new Date(), h=d.getHours();
   const [w,sub] = h>=4&&h<12 ? ["Subah bakhair","Good morning"] : h>=12&&h<16 ? ["Dopahar bakhair","Good afternoon"] : h>=16&&h<20 ? ["Shaam bakhair","Good evening"] : ["Shab bakhair","Good night"];
   $("greetHi").textContent = w; $("greetDate").textContent = sub+" · "+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
 setInterval(setGreeting, 60000);
-const APP_VERSION = "2.1.2";
+const APP_VERSION = "2.2.0";
 $("appVer").textContent = APP_VERSION;
 const verNum = v => String(v).replace(/^v/,"").split(".").map(n=>parseInt(n)||0);
 const newer = (a,b) => { const x=verNum(a), y=verNum(b); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
@@ -2257,6 +2297,66 @@ $("vClose").onclick = closeVoice; $("vScrim").onclick = closeVoice; $("vMic").on
 document.querySelectorAll("[data-vl]").forEach(b=>b.onclick=()=>{ vSetLang(b.dataset.vl); if(vOn){ vStop(); vStart(); } });
 $("vType").addEventListener("input", e => { $("vTx").textContent = e.target.value; vRender(e.target.value); });
 $("vGo").onclick = vApply;
+
+/* ---------- payment reminders (local notifications) ---------- */
+const remPlug = () => (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications) || null;
+const remOn = () => S.settings.remind !== false;
+const remHr = () => Number.isInteger(S.settings.remindHr) ? S.settings.remindHr : 9;
+function remPlan(){
+  /* every recurring payment due in the next 45 days, with the balance expected on that day */
+  const bal = balances(), items = [];
+  for(const r of S.recurring){
+    if(r.paused || !S.accounts.some(a=>a.id==r.acc)) continue;
+    for(let i=1;i<=45;i++){ const d = addDays(todayStr,i); if(isMonthly(r) ? Number(d.slice(8,10))===Math.min(r.day,dim(d.slice(0,7))) : dueOn(r,d)) items.push({r,d}); }
+  }
+  items.sort((x,y)=>x.d.localeCompare(y.d));
+  const run = {}; S.accounts.forEach(a=>run[a.id]=bal[a.id]||0);
+  for(const it of items){ const r = it.r; it.before = run[r.acc]; run[r.acc] += (r.t==="in" ? 1 : -1) * r.a; }
+  return items;
+}
+function remMsg(it){
+  const r = it.r, acn = (S.accounts.find(a=>a.id==r.acc)||{}).n || "your account";
+  const when = new Date(it.d+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+  if(r.t==="in") return null;
+  let m = `${r.d}, ${S.settings.cur} ${Math.round(r.a).toLocaleString()} is due tomorrow (${when}) from ${acn}.`;
+  if(it.before < r.a && it.d <= addDays(todayStr,10)) m += ` ${acn} will have ${S.settings.cur} ${Math.max(0,Math.round(it.before)).toLocaleString()}, so add about ${S.settings.cur} ${Math.ceil(r.a-Math.max(0,it.before)).toLocaleString()}.`;
+  return m;
+}
+async function remAsk(){
+  const p = remPlug(); if(!p) return false;
+  try{ let st = await p.checkPermissions(); if(st.display==="prompt" || st.display==="prompt-with-rationale") st = await p.requestPermissions(); return st.display==="granted"; }catch(e){ return false; }
+}
+async function scheduleReminders(){
+  const p = remPlug(); if(!p) return {n:0};
+  try{
+    const pend = await p.getPending(); if(pend.notifications && pend.notifications.length) await p.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
+    if(!remOn()) return {n:0};
+    const st = await p.checkPermissions(); if(st.display!=="granted") return {n:0,perm:false};
+    try{ await p.createChannel({id:"bills",name:"Payment reminders",description:"A day before each recurring payment",importance:4,visibility:1}); }catch(e){}
+    const out = []; let id = 7000;
+    for(const it of remPlan()){
+      const msg = remMsg(it); if(!msg) continue;
+      const at = new Date(addDays(it.d,-1)+"T00:00"); at.setHours(remHr(),0,0,0);
+      if(at.getTime() <= Date.now()+60000) continue;
+      out.push({id:id++, title:"Payment due tomorrow", body:msg, schedule:{at, allowWhileIdle:true}, channelId:"bills"});
+      if(out.length>=60) break;
+    }
+    if(out.length) await p.schedule({notifications:out});
+    return {n:out.length};
+  }catch(e){ return {n:0,err:String(e)}; }
+}
+function remUI(){
+  const sw = $("remSwitch"); sw.setAttribute("aria-checked", remOn()); $("remTimeRow").hidden = !remOn();
+  const sel = $("remHr"); if(!sel.options.length){ for(let h=6;h<=22;h++){ const o=document.createElement("option"); o.value=h; o.textContent = (h%12||12)+":00 "+(h<12?"AM":"PM"); sel.appendChild(o); } }
+  sel.value = remHr();
+  $("remSub").textContent = remPlug() ? "A notification the day before each recurring payment" : "Works in the Android and iPhone app (not in the browser)";
+}
+$("remSwitch").onclick = async () => { S.settings.remind = !remOn(); if(remOn()) await remAsk(); save(); remUI(); toast(remOn() ? "Payment reminders on" : "Payment reminders off"); };
+$("remHr").onchange = e => { S.settings.remindHr = Number(e.target.value); save(); toast("Reminder time saved"); };
+remUI();
+setTimeout(async () => { try{
+  if(remPlug() && remOn() && S.recurring.length && !localStorage.getItem("bachat-notif-asked")){ localStorage.setItem("bachat-notif-asked","1"); await remAsk(); }
+  scheduleReminders(); }catch(e){} }, 2500);
 </script>
 
 <script>
